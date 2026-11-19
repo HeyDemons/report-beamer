@@ -1,0 +1,18 @@
+# Build output
+build/
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+
+# The NJU emblem is not redistributed in this repository; run `make logo`.
+assets/nju-emblem*.pdf
+
+.DS_Store

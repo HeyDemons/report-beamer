@@ -1,0 +1,135 @@
+% beamerthemeGroupReport.sty — a Beamer theme for group-meeting paper talks.
+%
+% Look: white slides, a university emblem in the top-left corner, a purple rule
+% under the frame title, Times New Roman + Songti SC (with TeX Live fallbacks).
+% Compile with XeLaTeX. See README.md for the full macro reference.
+%
+%   \documentclass[aspectratio=169,10pt]{beamer}
+%   \usetheme{GroupReport}
+%
+% Customisation (after \usetheme):
+%   \setreportlogo{assets/my-logo.pdf}          % change or move the emblem
+%   \definecolor{reportpurple}{HTML}{660361}     % change the accent colour
+%
+% Macros defined here:
+%   \papertitle{title}{venue}[one-line method]   paper divider slide
+%   \point{n}{heading}{text}                      numbered point (motivation, open problems)
+%   \labelrow[width]{label}{text}                 label + text row (conclusions under a figure)
+%   \lead{text}  \detail{text}  \takeaway{text}   body text sizes
+%   \key{text}  \fm{text}                         purple bold / muted secondary text
+%   \figlegend{HEX}{label}                        coloured legend line matching a figure
+%   \tableformat, column types L{width} and Y     tables (with booktabs + tabularx)
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeGroupReport}[2026/11/19 Group meeting presentation theme]
+\RequirePackage{iftex}
+\RequireXeTeX
+\RequirePackage[UTF8,fontset=none,scheme=plain]{ctex}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,fit}
+\RequirePackage{booktabs,tabularx,array,ragged2e}
+\usefonttheme{professionalfonts}
+\usefonttheme{serif}
+
+% ---------------------------------------------------------------- fonts
+% Times New Roman and Songti SC on macOS; TeX Gyre Termes and Fandol elsewhere.
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}\setsansfont{Times New Roman}}
+  {
+    \setmainfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,
+      BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}
+    \setsansfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,
+      BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}
+  }
+\IfFontExistsTF{Songti SC}{
+  \setCJKmainfont[BoldFont=Songti SC Bold]{Songti SC}
+  \setCJKsansfont[BoldFont=Songti SC Bold]{Songti SC}
+  \setCJKmonofont{Songti SC}
+}{
+  \setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+  \setCJKsansfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+  \setCJKmonofont{FandolFang-Regular.otf}
+}
+
+% ---------------------------------------------------------------- colours
+\definecolor{reportpurple}{HTML}{660361}
+\definecolor{reportink}{HTML}{201D20}
+\definecolor{reportmuted}{HTML}{605863}
+\definecolor{reportrule}{HTML}{A59AA3}
+\setbeamercolor{normal text}{fg=reportink,bg=white}
+\setbeamercolor{structure}{fg=reportpurple}
+\setbeamercolor{frametitle}{fg=reportpurple}
+\setbeamercolor{title}{fg=reportpurple}
+
+% ---------------------------------------------------------------- page frame
+\setbeamerfont{frametitle}{size=\fontsize{13.4}{15.4},series=\bfseries}
+\setbeamerfont{title}{size=\fontsize{20}{23},series=\bfseries}
+\setbeamersize{text margin left=13mm,text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\scriptsize\raisebox{.2ex}{\textbullet}}
+\setbeamertemplate{itemize subitem}{\tiny\raisebox{.25ex}{\textbullet}}
+
+% The emblem is optional: when the file is missing the corner stays empty.
+\newcommand{\reportlogo}{assets/nju-emblem-purple.pdf}
+\newcommand{\setreportlogo}[1]{\renewcommand{\reportlogo}{#1}}
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \IfFileExists{\reportlogo}{%
+      \node[anchor=north west,inner sep=0] at ([xshift=3.33mm,yshift=-3.56mm]current page.north west)
+         {\includegraphics[width=9.0mm]{\reportlogo}};}{}
+    \draw[reportpurple,line width=1.04pt]
+       ([xshift=15.1mm,yshift=-11.03mm]current page.north west) --
+       ([xshift=-4mm,yshift=-11.03mm]current page.north east);
+  \end{tikzpicture}}
+\setbeamertemplate{frametitle}{%
+  \vspace*{2.6mm}\hspace*{2.1mm}\usebeamerfont{frametitle}\strut\insertframetitle\par
+  \vspace*{3.8mm}}
+\setbeamertemplate{title page}{%
+  \centering\vspace*{12mm}
+  {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
+  \vspace{9mm}{\large\insertauthor\par}
+  \ifx\insertinstitute\empty\else\vspace{1.5mm}{\normalsize\insertinstitute\par}\fi
+  \vspace{2mm}{\normalsize\insertdate\par}}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hfil\color{reportmuted}\fontsize{6.5}{7.3}\selectfont
+    \insertframenumber\hskip6mm}\vskip2.2mm}
+
+% ---------------------------------------------------------------- slide parts
+% Paper divider: full title, venue, and an optional one-line description of the method.
+\NewDocumentCommand{\papertitle}{m m o}{%
+  \begin{center}
+    {\usebeamercolor[fg]{title}\fontsize{18}{21}\selectfont\bfseries #1\par}
+    \vspace{10mm}
+    {\fontsize{12}{15}\selectfont #2\par}
+    \IfValueT{#3}{\vspace{6mm}{\color{reportmuted}\fontsize{10}{13}\selectfont #3\par}}
+  \end{center}}
+
+\newcommand{\key}[1]{\leavevmode{\color{reportpurple}\bfseries #1}}
+\newcommand{\fm}[1]{{\color{reportmuted}#1}}
+\newcommand{\lead}[1]{\noindent{\fontsize{11.2}{14.8}\selectfont #1\par}}
+\newcommand{\detail}[1]{\par\vspace{1mm}{\fontsize{9.3}{12.3}\selectfont #1\par}}
+\newcommand{\takeaway}[1]{\par\vspace{2.5mm}\noindent{\fontsize{10.6}{14.1}\selectfont\color{reportpurple}\bfseries #1\par}}
+
+% Label + text row. Wrapped or manually broken lines start under the text, not the label.
+\newcommand{\labelrow}[3][5.3em]{%
+  \par\vspace{.9mm}{\fontsize{9.6}{12.4}\selectfont
+  \noindent\makebox[#1][l]{\strut\key{#2}}%
+  \parbox[t]{\dimexpr\linewidth-#1\relax}{\raggedright\strut#3\strut}\par}}
+
+% Numbered point: a purple disc, a heading and its explanation.
+\newcommand{\numdisc}[1]{\tikz[baseline=(n.base)]\node[circle,fill=reportpurple,text=white,
+  inner sep=0pt,minimum size=4.4mm,font=\fontsize{8.2}{8.2}\selectfont\bfseries](n){#1};}
+\newcommand{\point}[3]{%
+  \par\noindent\makebox[7.2mm][l]{\numdisc{#1}}%
+  \parbox[t]{\dimexpr\linewidth-7.2mm\relax}{\key{#2}\detail{#3}}\par}
+
+% A coloured line for a legend that matches a figure's series colour (HEX without #).
+\newcommand{\figlegend}[2]{\textcolor[HTML]{#1}{\rule[.55ex]{3.7mm}{1.4pt}}\,#2}
+
+% ---------------------------------------------------------------- tables
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcommand{\tableformat}{\fontsize{9.9}{12.4}\selectfont\setlength{\tabcolsep}{4.3pt}\renewcommand{\arraystretch}{1.28}}
+\setlength{\heavyrulewidth}{0.65pt}
+\setlength{\lightrulewidth}{0.35pt}
+\setlength{\aboverulesep}{0.6ex}
+\setlength{\belowrulesep}{0.65ex}
