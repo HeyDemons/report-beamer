@@ -2,18 +2,19 @@
 # Build the release zips. Nothing is uploaded anywhere.
 #
 #   scripts/package.sh dist   build/report-beamer-v<VERSION>.zip for Overleaf "Upload Project":
-#                             the five theme files, template.tex, examples/, README.md, LICENSE and
-#                             .latexmkrc at the top level of the zip, and docs/preview.png (shown
-#                             by README.md). The zip is then unpacked into build/dist-check/ and
+#                             the five theme files, template.tex, examples/, README.md, CHANGELOG.md, LICENSE and
+#                             .latexmkrc at the top level of the zip, and docs/guide.md,
+#                             docs/preview.png and docs/images/ (shown by README.md and the guide).
+#                             The zip is then unpacked into build/dist-check/ and
 #                             template.tex (and every example, from inside examples/ with
 #                             TEXINPUTS=..:) is compiled there with TEXINPUTS cleared, to prove the
 #                             archive is self-contained. Only then is it moved into build/; a
 #                             failed run leaves no zip there.
 #   scripts/package.sh ctan   build/groupreport-ctan.zip in CTAN layout (one top folder, no hidden
 #                             or generated files, nothing executable):
-#                               groupreport/README.md, LICENSE, the five .sty
+#                               groupreport/README.md, CHANGELOG.md, LICENSE, the five .sty
 #                               groupreport/doc/manual.pdf + manual sources (when docs/manual.tex exists)
-#                               groupreport/doc/preview.png (README.md's link is changed to it)
+#                               groupreport/doc/{guide.md,preview.png,images/} (README.md's docs/ links point there)
 #                               groupreport/examples/template.tex + examples/
 #                             Prepared only; not submitted to CTAN.
 # On macOS, biber is made runnable for the dist check by scripts/biber-shim.sh.
@@ -98,12 +99,14 @@ dist() {
   tmpzip="$ROOT/build/package/$(basename "$zip")"
   rm -f "$zip"
   rm -rf "$stage"; mkdir -p "$stage"
-  for f in $THEME template.tex README.md LICENSE .latexmkrc; do
+  for f in $THEME template.tex README.md CHANGELOG.md LICENSE .latexmkrc; do
     [ -f "$f" ] || die "missing $f"
     cp "$f" "$stage/"
   done
-  # README.md shows docs/preview.png
-  if [ -f docs/preview.png ]; then mkdir -p "$stage/docs"; cp docs/preview.png "$stage/docs/"; fi
+  # README.md shows docs/images/*.png and links docs/guide.md, which shows docs/preview.png
+  mkdir -p "$stage/docs"
+  for f in docs/guide.md docs/preview.png; do [ -f "$f" ] && cp "$f" "$stage/docs/"; done
+  if [ -d docs/images ]; then copy_tree docs/images "$stage/docs/images"; fi
   if has_examples; then copy_tree "$EXAMPLES_DIR" "$stage/examples"
   else say "no examples in $(rel "$EXAMPLES_DIR")/ yet - the zip has none"
   fi
@@ -137,7 +140,7 @@ ctan() {
   local stage="$ROOT/build/package/ctan" top zip="$ROOT/build/groupreport-ctan.zip" f mdir
   top="$stage/groupreport"
   rm -rf "$stage"; mkdir -p "$top/doc" "$top/examples"
-  for f in $THEME README.md LICENSE; do
+  for f in $THEME README.md CHANGELOG.md LICENSE; do
     [ -f "$f" ] || die "missing $f"
     cp "$f" "$top/"
   done
@@ -152,11 +155,12 @@ ctan() {
   else
     say "warning: $(rel "$MANUAL_TEX") does not exist yet - no doc/manual.pdf (CTAN expects PDF documentation)"
   fi
-  # README.md links docs/preview.png; in this layout the image is doc/preview.png
-  if [ -f docs/preview.png ]; then
-    [ -f "$top/doc/preview.png" ] || cp docs/preview.png "$top/doc/"
-    sed 's|(docs/preview\.png)|(doc/preview.png)|g' README.md > "$top/README.md"
-  fi
+  # README.md links docs/... (images, guide); in this layout docs/ is doc/
+  for f in docs/guide.md docs/preview.png; do
+    [ -f "$f" ] && [ ! -f "$top/doc/$(basename "$f")" ] && cp "$f" "$top/doc/"
+  done
+  if [ -d docs/images ] && [ ! -d "$top/doc/images" ]; then copy_tree docs/images "$top/doc/images"; fi
+  sed -e 's|(docs/|(doc/|g' -e 's|(template\.tex)|(examples/template.tex)|g' README.md > "$top/README.md"
   cp template.tex "$top/examples/"
   if has_examples; then copy_tree "$EXAMPLES_DIR" "$top/examples"
   else say "no examples in $(rel "$EXAMPLES_DIR")/ yet - examples/ holds only template.tex"

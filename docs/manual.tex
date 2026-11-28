@@ -247,7 +247,7 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
 
 \begin{frame}{Overleaf}
   \begin{enumerate}
-    \item 本地运行 \code{make dist}，得到 \code{build/report-beamer-v2.0.0.zip}：五个 .sty、\code{template.tex}、\code{examples/}、README（含预览图）、LICENSE 和 \code{.latexmkrc}。
+    \item 本地运行 \code{make dist}，得到 \code{build/report-beamer-v2.0.0.zip}：五个 .sty、\code{template.tex}、\code{examples/}、README、CHANGELOG、使用指南（\code{docs/guide.md}，含图片）、LICENSE 和 \code{.latexmkrc}。
     \item Overleaf：New Project → Upload Project，选这个 zip。
     \item Menu → Compiler 选 \key{XeLaTeX}，Main document 选 \code{template.tex}。示例要和 \code{refs.bib} 一起移到项目根目录（与 .sty 同一目录）再编译。
     \item \key{字体}：TeX Live（含 Overleaf）只有霞鹜文楷 GB Lite 的常规体（lxgw-fonts，没有 Medium），主题不用它，中文会回退到 FandolKai。从 \code{github.com/lxgw/LxgwWenKai/releases} 下载 \code{LXGWWenKai-Regular.ttf} 和 \code{LXGWWenKai-Medium.ttf}，上传到项目根目录；主题按文件名找到它们。
@@ -829,7 +829,7 @@ OUT=build/mytests tests/check.sh notes # 输出目录，可写相对路径
       {\fontsize{7.8}{9.6}\selectfont\code{Package: beamerthemeGroupReport 2026/11/28 v2.0.0 ...}\par}
       \vspace{2mm}
       \key{打包}
-      \detail{\code{make dist}：Overleaf 用的 zip，并在干净目录中解压、编译验证。\code{make ctan}：\code{groupreport/} 下放 README、LICENSE、五个 .sty、\code{doc/}（手册 PDF 与源文件）和 \code{examples/}；只打包，不上传。}
+      \detail{\code{make dist}：Overleaf 用的 zip，并在干净目录中解压、编译验证。\code{make ctan}：\code{groupreport/} 下放 README、CHANGELOG、LICENSE、五个 .sty、\code{doc/}（手册 PDF 与源文件、使用指南）和 \code{examples/}；只打包，不上传。}
     \end{column}
   \end{columns}
 \end{frame}
