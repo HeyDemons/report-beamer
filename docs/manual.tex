@@ -62,7 +62,7 @@
 \definecolor{hc-surface}{HTML}{F8F7F8}
 
 \title[GroupReport 使用手册]{GroupReport 使用手册}
-\subtitle{南京大学风格的组会报告 Beamer 主题\quad v2.0.0}
+\subtitle{南京大学风格的组会报告 Beamer 主题\quad v2.0.1}
 \author[report-beamer]{report-beamer}
 \institute{github.com/HeyDemons/report-beamer}
 \date{2026 年 11 月 28 日}
@@ -237,7 +237,7 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
     \code{make examples} & \code{examples/*.tex} → \code{build/examples/*.pdf}（在 \code{examples/} 里编译）\\
     \code{make manual} & 本手册 → \code{build/manual.pdf}（先编译示例，缩略图取自其中）\\
     \code{make test} & 回归测试 \code{tests/check.sh} 的全部默认变体；只跑部分：\code{make test VARIANTS="default serif"}\\
-    \code{make dist} & \code{build/report-beamer-v2.0.0.zip}（Overleaf“Upload Project”）；解压到 \code{build/dist-check/} 后重新编译，证明可以单独使用\\
+    \code{make dist} & \code{build/report-beamer-v2.0.1.zip}（Overleaf“Upload Project”）；解压到 \code{build/dist-check/} 后重新编译，证明可以单独使用\\
     \code{make ctan} & \code{build/groupreport-ctan.zip}：CTAN 目录结构，只打包、不上传\\
     \code{make clean} & 删除 \code{build/}\\
     \bottomrule
@@ -247,7 +247,7 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
 
 \begin{frame}{Overleaf}
   \begin{enumerate}
-    \item 本地运行 \code{make dist}，得到 \code{build/report-beamer-v2.0.0.zip}：五个 .sty、\code{template.tex}、\code{examples/}、README、CHANGELOG、使用指南（\code{docs/guide.md}，含图片）、LICENSE 和 \code{.latexmkrc}。
+    \item 本地运行 \code{make dist}，得到 \code{build/report-beamer-v2.0.1.zip}：五个 .sty、\code{template.tex}、\code{examples/}、README、CHANGELOG、使用指南（\code{docs/guide.md}，含图片）、LICENSE 和 \code{.latexmkrc}。
     \item Overleaf：New Project → Upload Project，选这个 zip。
     \item Menu → Compiler 选 \key{XeLaTeX}，Main document 选 \code{template.tex}。示例要和 \code{refs.bib} 一起移到项目根目录（与 .sty 同一目录）再编译。
     \item \key{字体}：TeX Live（含 Overleaf）只有霞鹜文楷 GB Lite 的常规体（lxgw-fonts，没有 Medium），主题不用它，中文会回退到 FandolKai。从 \code{github.com/lxgw/LxgwWenKai/releases} 下载 \code{LXGWWenKai-Regular.ttf} 和 \code{LXGWWenKai-Medium.ttf}，上传到项目根目录；主题按文件名找到它们。
@@ -515,7 +515,7 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
 \end{frame}
 
 \begin{frame}
-  \papertitle{Automated Design of Agentic Systems}{ICLR 2025}[本页由 \textbackslash papertitle\{题名\}\{会议 年份\}[一句话方法] 生成：论文分隔页]
+  \papertitle{Deep Residual Learning for Image Recognition}{CVPR 2016}[本页由 \textbackslash papertitle\{题名\}\{会议 年份\}[一句话方法] 生成：论文分隔页]
 \end{frame}
 
 \begin{frame}[fragile]{表格：\textbackslash tableformat}
@@ -529,9 +529,9 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
   \key{Benchmark} & \key{任务}
     & \key{指标}\\
   \midrule
-  DROP\newline\fm{GPT-4o}
-    & 阅读理解 & F1\\
-  MGSM & 数学推理 & 准确率\\
+  ImageNet\newline\fm{ResNet-50}
+    & 图像分类 & 准确率\\
+  COCO & 目标检测 & mAP\\
   \bottomrule
 \end{tabularx}}
 \end{lstlisting}
@@ -542,8 +542,8 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
         \toprule
         \key{Benchmark} & \key{任务} & \key{指标}\\
         \midrule
-        DROP\newline\fm{GPT-4o} & 阅读理解 & F1\\
-        MGSM & 数学推理 & 准确率\\
+        ImageNet\newline\fm{ResNet-50} & 图像分类 & 准确率\\
+        COCO & 目标检测 & mAP\\
         \bottomrule
       \end{tabularx}}
       \vspace{3mm}
@@ -559,24 +559,24 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
 \begin{lstlisting}[style=small]
 % 导言区：\usetikzlibrary{positioning}
 \begin{tikzpicture}
-  \node[report fixed] (t) {Task Agent};
-  \node[report edit,right=12mm of t](m)
-    {Meta Agent};
-  \draw[report flow] (t) --
-    node[report lab,above]{feedback}(m);
+  \node[report fixed] (e) {Encoder};
+  \node[report edit,right=12mm of e](a)
+    {Adapter};
+  \draw[report flow] (e) --
+    node[report lab,above]{features}(a);
 \end{tikzpicture}
 \end{lstlisting}
     \end{column}
     \begin{column}{.42\textwidth}
       \centering
       \begin{tikzpicture}
-        \node[report fixed] (t) {Task Agent};
-        \node[report edit,right=12mm of t] (m) {Meta Agent};
-        \draw[report flow] (t) -- node[report lab,above] {feedback} (m);
+        \node[report fixed] (e) {Encoder};
+        \node[report edit,right=12mm of e] (a) {Adapter};
+        \draw[report flow] (e) -- node[report lab,above] {features} (a);
       \end{tikzpicture}
       \par\raggedright\vspace{3mm}
-      \labelrow[6.6em]{report fixed}{固定的、人工设计的部分：灰边灰底}
-      \labelrow[6.6em]{report edit}{被搜索 / 修改的部分：紫边浅紫底}
+      \labelrow[6.6em]{report fixed}{固定的部分（如冻结的编码器）：灰边灰底}
+      \labelrow[6.6em]{report edit}{训练或修改的部分：紫边浅紫底}
       \labelrow[6.6em]{report flow}{组件之间的箭头}
       \labelrow[6.6em]{report lab}{箭头上的小号灰色标注}
       \labelrow[6.6em]{report box}{前两者共用的圆角节点样式}
@@ -593,18 +593,18 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
 \begin{lstlisting}[style=small]
 \centering
 \includegraphics[width=.7\linewidth]{fig}
-\figsource{来源：ADAS, Fig.~3}
+\figsource{来源：ResNet, Fig.~2}
 
 % 用 biblatex 时：
-\figsource[hu2025adas]{Fig.~3}
-% → 来源：Hu et al. 2025, Fig. 3
+\figsource[he2016resnet]{Fig.~2}
+% → 来源：He et al. 2016, Fig. 2
 \end{lstlisting}
       \detail{一行灰色小字，紧跟在居中的图后面时右端与图片右边缘对齐，否则与栏的右边缘对齐（所以放在 \cs{caption} 之前）。不加前缀：“来源：”自己写；写 \code{[文献键]} 时才自动生成（\code{lang=en}：Source:），条目有 shorthand 时用它代替作者和年份（数字样式中它也替换 [n] 编号）。没有 biblatex 时文献键被忽略并给出警告。}
     \end{column}
     \begin{column}{.42\textwidth}
       \centering
       \includegraphics[width=.7\linewidth]{example-image-a}
-      \figsource{来源：ADAS, Fig.~3}
+      \figsource{来源：ResNet, Fig.~2}
     \end{column}
   \end{columns}
 \end{frame}
@@ -620,9 +620,9 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
 \addbibresource{refs.bib}
 
 % 页面上
-ADAS 搜索整个 agent 的代码
-\slidecite{hu2025adas}。
-\slidecite{zhang2025dgm,hu2025adas}
+残差连接让深层网络易于训练
+\slidecite{he2016resnet}。
+\slidecite{kipf2017gcn,he2016resnet}
 \end{lstlisting}
     \end{column}
     \begin{column}{.46\textwidth}
@@ -631,8 +631,8 @@ ADAS 搜索整个 agent 的代码
       \vspace{1mm}
       \key{引用条的文字}\enspace{\fontsize{7.8}{9}\selectfont\fm{tests/biblatex.tex、examples/defense.tex}}\par\vspace{.5mm}
       {\fontsize{7.8}{9.6}\selectfont\color{reportmuted}
-       \code{authoryear}：Hu et al., Automated Design of Agentic Systems, ICLR 2025; Zhang et al., Darwin Gödel Machine, arXiv …\par\vspace{.6mm}
-       \code{gb7714-2015}：{\color{reportpurple}[1]} Yao et al., ReAct, ICLR 2023; {\color{reportpurple}[2]} Hu et al., Automated Design of Agentic Systems, ICLR 2025\par}
+       \code{authoryear}：He et al., Deep Residual Learning for Image Recognition, CVPR 2016; Srivastava et al., Dropout, Journal of …\par\vspace{.6mm}
+       \code{gb7714-2015}：{\color{reportpurple}[1]} Li et al., DCRNN, ICLR 2018; {\color{reportpurple}[2]} Yu et al., STGCN, IJCAI 2018\par}
     \end{column}
   \end{columns}
 \end{frame}
@@ -664,9 +664,9 @@ ADAS 搜索整个 agent 的代码
     \begin{column}{.46\textwidth}
       \key{同一句话，不同的 PunctStyle}\par\vspace{1mm}
       {\fontsize{10}{14}\selectfont
-      \makebox[14mm][l]{\fm{\fontsize{7.8}{9}\selectfont CCT}}FM：o3-mini，Agent（T）完成。\par
-      {\xeCJKsetup{PunctStyle=quanjiao}\makebox[14mm][l]{\fm{\fontsize{7.8}{9}\selectfont quanjiao}}FM：o3-mini，Agent（T）完成。\par}
-      {\xeCJKsetup{PunctStyle=kaiming}\makebox[14mm][l]{\fm{\fontsize{7.8}{9}\selectfont kaiming}}FM：o3-mini，Agent（T）完成。\par}}
+      \makebox[14mm][l]{\fm{\fontsize{7.8}{9}\selectfont CCT}}GPU：T4-16G，Epoch（E）完成。\par
+      {\xeCJKsetup{PunctStyle=quanjiao}\makebox[14mm][l]{\fm{\fontsize{7.8}{9}\selectfont quanjiao}}GPU：T4-16G，Epoch（E）完成。\par}
+      {\xeCJKsetup{PunctStyle=kaiming}\makebox[14mm][l]{\fm{\fontsize{7.8}{9}\selectfont kaiming}}GPU：T4-16G，Epoch（E）完成。\par}}
       \vspace{2.5mm}
       \key{改成别的样式}：在 \cs{usetheme} 之后写
 \begin{lstlisting}
@@ -793,7 +793,7 @@ plt.rc('axes',
     \end{column}
   \end{columns}
   \vspace{2mm}
-  \detail{课题虚构，实验数字是编的（结果页的来源行写明“示例数据”），引用的是真实论文（\code{examples/refs.bib}）；文件开头的注释列出了各自演示的功能。编译：\code{make examples}，或在 \code{examples/} 里 \code{TEXINPUTS=..: latexmk -xelatex defense.tex}；单独使用时把示例、\code{refs.bib} 和五个 .sty 放在同一目录。}
+  \detail{课题虚构（交通流量预测、日志异常检测、视觉 Transformer 的 LoRA 微调），实验数字是编的（结果页的来源行写明“示例数据”），引用的是真实论文（\code{examples/refs.bib}）；文件开头的注释列出了各自演示的功能。编译：\code{make examples}，或在 \code{examples/} 里 \code{TEXINPUTS=..: latexmk -xelatex defense.tex}；单独使用时把示例、\code{refs.bib} 和五个 .sty 放在同一目录。}
 \end{frame}
 
 \begin{frame}[fragile]{回归测试}
@@ -825,8 +825,8 @@ OUT=build/mytests tests/check.sh notes # 输出目录，可写相对路径
     \end{column}
     \begin{column}{.46\textwidth}
       \key{版本}
-      \detail{遵循语义化版本，变化记录在 \code{CHANGELOG.md}。五个 .sty 的 \cs{ProvidesPackage} 写着同一个日期和版本，例如 \code{[2026/11/28 v2.0.0 ...]}；编译日志里可以看到：}
-      {\fontsize{7.8}{9.6}\selectfont\code{Package: beamerthemeGroupReport 2026/11/28 v2.0.0 ...}\par}
+      \detail{遵循语义化版本，变化记录在 \code{CHANGELOG.md}。五个 .sty 的 \cs{ProvidesPackage} 写着同一个日期和版本，例如 \code{[2026/11/28 v2.0.1 ...]}；编译日志里可以看到：}
+      {\fontsize{7.8}{9.6}\selectfont\code{Package: beamerthemeGroupReport 2026/11/28 v2.0.1 ...}\par}
       \vspace{2mm}
       \key{打包}
       \detail{\code{make dist}：Overleaf 用的 zip，并在干净目录中解压、编译验证。\code{make ctan}：\code{groupreport/} 下放 README、CHANGELOG、LICENSE、五个 .sty、\code{doc/}（手册 PDF 与源文件、使用指南）和 \code{examples/}；只打包，不上传。}

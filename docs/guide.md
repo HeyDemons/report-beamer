@@ -25,7 +25,7 @@ tlmgr install biblatex biber biblatex-gb7714-2015
 
 ### Overleaf
 
-1. 本地运行 `make dist`，得到 `build/report-beamer-v2.0.0.zip`，里面是五个 `.sty`、`template.tex`、`examples/`、README、CHANGELOG、使用指南（`docs/guide.md`）及其图片、LICENSE 和 `.latexmkrc`。
+1. 本地运行 `make dist`，得到 `build/report-beamer-v2.0.1.zip`，里面是五个 `.sty`、`template.tex`、`examples/`、README、CHANGELOG、使用指南（`docs/guide.md`）及其图片、LICENSE 和 `.latexmkrc`。
 2. Overleaf 上 New Project → Upload Project，选这个 zip。
 3. Menu → Compiler 选 XeLaTeX，Main document 选 `template.tex`。示例要和 `refs.bib` 一起移到项目根目录（与五个 `.sty` 同一目录）再编译。
 4. **字体**：TeX Live（Overleaf 用的也是它）没有完整的霞鹜文楷：它的 lxgw-fonts 包只有霞鹜文楷 GB Lite 的常规体，没有 Medium，粗体只能程序加粗，所以主题不用它，中文会回退到 TeX Live 自带的 FandolKai（同样没有粗体字重，粗体是程序加粗的）。从 <https://github.com/lxgw/LxgwWenKai/releases> 下载 `LXGWWenKai-Regular.ttf` 和 `LXGWWenKai-Medium.ttf`，上传到项目根目录（与 `.tex` 同一目录），主题会按文件名找到它们。此时中文强调（`\emph`）用 FandolHei，中文标点用 FandolKai（见“中文排版”）。日志（Logs and output files → Raw logs）里应出现：
@@ -143,7 +143,7 @@ Package beamerfontthemeGroupReport Info: CJK mono: LXGW WenKai Mono (bold LXGW W
 ### 中文排版
 
 - **强调**：中文字体没有斜体，xeCJK 也不能把中文变斜，所以 `\emph` 和 `\textit` 对中文改用另一款中文字体（上表“强调”一列）：黑体和宋体正文用楷体（楷体是传统的强调和引文字体，比正文轻，不会被看成粗体）；楷体正文用细一级的黑体（与文楷的 Regular / Medium 粗细相当）。西文仍是斜体。粗体里的强调：楷体和宋体正文用强调字体的粗体；黑体正文仍用黑体的粗体，因为文楷最粗的 Medium 比思源黑体 Bold 轻得多，放在粗体里反而像是减弱，又不想用程序加粗。所以黑体正文中粗体里的中文强调看不出来，需要时用 `\key` 或 `\alert`。
-- **标点**：`cjk=kai` 和 `cjk=hei` 用 xeCJK 的 `PunctStyle=CCT`：逗号、冒号、括号等占 0.7 个字宽，仍是大陆规范的全角字形和位置，只是和西文相邻时不再留出半个字的空（“FM：o3-mini”）。霞鹜文楷和楷体 Kaiti SC 的弯引号 “ ” ‘ ’ 是窄的西文式字形，前后两个引号会挤成一团（“定理”“定义”），所以这两种楷体正文的全部中文标点改用强调字体（细一级的黑体）的字形，引号是全角的；强调字体是 FandolHei 时（例如只上传了文楷字体文件），改用 FandolKai 的标点。FandolKai 正文自带全角引号，不受影响。不想要时写 `\xeCJKsetup{PunctFamily=false}`。`cjk=song` 保持 xeCJK 默认的 `quanjiao`（每个标点占一个字宽），与 v1 相同，v1 排好的报告不会改变断行。中文与西文之间手动敲的空格保持 xeCJK 的默认宽度。
+- **标点**：`cjk=kai` 和 `cjk=hei` 用 xeCJK 的 `PunctStyle=CCT`：逗号、冒号、括号等占 0.7 个字宽，仍是大陆规范的全角字形和位置，只是和西文相邻时不再留出半个字的空（“GPU：T4-16G”）。霞鹜文楷和楷体 Kaiti SC 的弯引号 “ ” ‘ ’ 是窄的西文式字形，前后两个引号会挤成一团（“定理”“定义”），所以这两种楷体正文的全部中文标点改用强调字体（细一级的黑体）的字形，引号是全角的；强调字体是 FandolHei 时（例如只上传了文楷字体文件），改用 FandolKai 的标点。FandolKai 正文自带全角引号，不受影响。不想要时写 `\xeCJKsetup{PunctFamily=false}`。`cjk=song` 保持 xeCJK 默认的 `quanjiao`（每个标点占一个字宽），与 v1 相同，v1 排好的报告不会改变断行。中文与西文之间手动敲的空格保持 xeCJK 的默认宽度。
 - **改成别的样式**：在 `\usetheme` 之后写，例如
   ```latex
   \xeCJKsetup{PunctStyle=quanjiao}   % 也可以是 kaiming、banjiao、hangmobanjiao、CCT
@@ -215,8 +215,8 @@ mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
 
 ```latex
 \centering
-\includegraphics[width=.8\linewidth]{assets/adas-fig3}
-\figsource{来源：ADAS, Fig.~3}
+\includegraphics[width=.8\linewidth]{assets/resnet-fig2}
+\figsource{来源：ResNet, Fig.~2}
 ```
 
 **biblatex**：在 `\usetheme` 之后加载即可，任何样式都可以（测试过 `authoryear` 和 `gb7714-2015`）；需要 biber，latexmk 会自动运行它（macOS 上的问题见“常见问题”）。
@@ -228,7 +228,7 @@ mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
 
 | 写法 | 效果 |
 | --- | --- |
-| `\figsource[文献键]{Fig.~3}` | “来源：Hu et al. 2025, Fig. 3”（`lang=en` 为 “Source: …”）；条目有 `shorthand` 时用它代替作者和年份；花括号留空 `{}` 时只有引用。没有 biblatex 时文献键被忽略并给出警告。注意：数字样式（如 `gb7714-2015`）中，`shorthand` 也会替换参考文献和引用条里的 [n] 编号 |
+| `\figsource[文献键]{Fig.~2}` | “来源：He et al. 2016, Fig. 2”（`lang=en` 为 “Source: …”）；条目有 `shorthand` 时用它代替作者和年份；花括号留空 `{}` 时只有引用。没有 biblatex 时文献键被忽略并给出警告。注意：数字样式（如 `gb7714-2015`）中，`shorthand` 也会替换参考文献和引用条里的 [n] 编号 |
 | `\slidecite{key1,key2}` | 在页面底部、页脚之上（脚注之下）列出一行灰色的简短引用：编号（数字样式时）、作者、题名（条目有 `shorttitle` 时用它）、会议或期刊、年份。同一页的多次引用合并，每篇只列一次；超过一行时以省略号截断；这些文献也会出现在参考文献里。没有 biblatex 时给出警告并印出文献键。强调页上的引用条用浅色常规字重。overlay 和 `[allowframebreaks]` 页见“常见问题” |
 | `\cite`、`\textcite`、`\parencite` | 照常使用 |
 | `\printslidebibliography[选项]` | 一页标题为“参考文献”（`lang=en`：References）的参考文献页，放不下时自动续页（“参考文献 II”……），每页都从标题下方开始；选项交给 `\printbibliography` |
@@ -274,21 +274,21 @@ mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
 
 ## TikZ 样式
 
-画方法示意图时可用的全局样式，区分固定部分与被搜索 / 修改的部分：
+画方法示意图时可用的全局样式，区分固定的部分（如冻结的预训练模型）与本文训练或修改的部分：
 
 | 样式 | 外观 |
 | --- | --- |
 | `report box` | 圆角节点的基础样式（圆角 1.2mm，最小 22mm × 8mm，居中，9.2pt） |
 | `report fixed` | 固定组件：`reportrule` 边框、`black!5` 底、`reportmuted` 文字 |
-| `report edit` | 被搜索 / 修改的组件：`reportpurple` 边框、`reportpurple!9` 底 |
+| `report edit` | 训练或修改的组件：`reportpurple` 边框、`reportpurple!9` 底 |
 | `report flow` | 组件之间的箭头：Stealth 箭头，`reportink!70`，0.7pt |
 | `report lab` | 箭头上的小号灰色标注 |
 
 ```latex
 \begin{tikzpicture}
-  \node[report fixed] (task) {Task Agent};
-  \node[report edit, right=14mm of task] (meta) {Meta Agent};
-  \draw[report flow] (task) -- node[report lab, above] {feedback} (meta);
+  \node[report fixed] (enc) {Encoder};
+  \node[report edit, right=14mm of enc] (head) {Adapter};
+  \draw[report flow] (enc) -- node[report lab, above] {features} (head);
 \end{tikzpicture}
 ```
 
@@ -320,7 +320,7 @@ mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
 | `\detail{…}` | 正文，9.3pt |
 | `\takeaway{…}` | 紫色加粗的一句总结 |
 | `\key{…}` | 紫色加粗 |
-| `\fm{…}` | 灰色次要信息，例如任务名下方的评测模型 |
+| `\fm{…}` | 灰色次要信息，例如表格里数据集名下方的领域或规模 |
 | `\figlegend{HEX}{标签}` | 与图中曲线同色的图例短线，颜色写十六进制、不带 # |
 | `\figsource[文献键]{文字}` | 图下的来源行，见“图片来源与引用” |
 | `\slidecite{文献键}` | 页面底部的简短引用（biblatex），见“图片来源与引用” |
@@ -355,10 +355,10 @@ mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
 
 | 文件 | 内容 | 主要用到 |
 | --- | --- | --- |
-| `defense.tex` | 硕士学位论文答辩 | `department=cs`、`progress=bar`、`sectionpage=true`；biblatex（gb7714-2015）、`\slidecite`、`\figsource[key]`、强调页、备用页 |
-| `proposal.tex` | 开题报告 | `department=software`；biblatex（gb7714-2015）、`\slidecite`、`\figsource`、`\printslidebibliography` |
-| `midterm.tex` | 中期检查 | `font=serif`、`department=software`；不用 biblatex，`\figsource` 直接写来源 |
-| `english.tex` | 英文学术报告 | `lang=en`、`department=ai`、`footline=info`、`covered=transparent`；biblatex（authoryear）、`\note` 讲稿 |
+| `defense.tex` | 硕士学位论文答辩：基于时空图神经网络的城市交通流量预测方法研究 | `department=cs`、`progress=bar`、`sectionpage=true`；biblatex（gb7714-2015）、`\slidecite`、`\figsource[key]`、强调页、备用页 |
+| `proposal.tex` | 开题报告：面向微服务系统的日志异常检测方法研究 | `department=software`；biblatex（gb7714-2015）、`\slidecite`、`\figsource`、`\printslidebibliography` |
+| `midterm.tex` | 中期检查：与 `proposal.tex` 同一课题 | `font=serif`、`department=software`；不用 biblatex，`\figsource` 直接写来源 |
+| `english.tex` | 英文学术报告：视觉 Transformer 的低秩适配（LoRA） | `lang=en`、`department=ai`、`footline=info`、`covered=transparent`；biblatex（authoryear）、`\note` 讲稿 |
 
 编译：仓库根目录 `make examples`，输出 `build/examples/*.pdf`；或者在 `examples/` 目录里 `TEXINPUTS=..: latexmk -xelatex defense.tex`（`..` 让它找到上一级目录的主题文件，末尾的 `:` 保留 TeX 的默认搜索路径）。复制到别处单独使用时，把示例、`refs.bib` 和五个 `.sty` 放在同一目录。
 
@@ -372,7 +372,7 @@ mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
 
 这些约定来自实际报告的反复修改，模板中的示例页都按此写成。
 
-- 页面标题用英文；正文以中文为主，论文术语保留英文（Meta Agent、archive、validation set）。
+- 页面标题用英文；正文以中文为主，论文术语保留英文（backbone、fine-tuning、validation set）。
 - 每页只讲一件事；每条结论一行，用 `\\` 手动断行，避免行末只剩一两个字。
 - 图表下方的结论必须能从本页图表直接读出。图中没有的数字、显著性检验和附录细节写在 `%` 注释里，留作 Q&A。
 - 页面上不放灰色小字或补充说明（`\figsource` 的来源行和 `\slidecite` 的引用条除外）。
@@ -384,7 +384,7 @@ mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
 
 - **frame 标题后的 `{…}` 跑到了标题下面**：beamer 会把 `\begin{frame}{标题}` 后紧跟的花括号当成副标题，v2 会把它显示在标题下方。正文以花括号开头时，在前面加 `\noindent`。
 - **只有副标题、没有标题的页面，副标题不显示**：beamer 本身如此，请给这一页加上标题。
-- **表格窄列里英文单词被连字符断开**（如 Veri-fied）：用 `\newline` 手动换行。
+- **表格窄列里英文单词被连字符断开**（如 Trans-former）：用 `\newline` 手动换行。
 - **中文 `\emph` 的效果**：v2 起中文强调改用另一款中文字体（见“中文排版”），不再看不出来；想要更醒目的强调，用 `\key` 或 `\alert`。
 - **标点太紧或太松**：在 `\usetheme` 之后写 `\xeCJKsetup{PunctStyle=quanjiao}` 等，见“中文排版”。
 - **字体和预览图不一样**：见上文“字体”，在 `.log` 里确认实际选中的字体，按需安装霞鹜文楷或思源黑体；Overleaf 上传两个 `.ttf` 文件。
@@ -419,11 +419,11 @@ mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
 | `make examples` | `examples/*.tex` → `build/examples/*.pdf`（在 `examples/` 目录里编译） |
 | `make manual` | `docs/manual.tex` → `build/manual.pdf`（先编译示例） |
 | `make test` | 回归测试，见下文；`make test VARIANTS="default serif"` 只跑指定变体 |
-| `make dist` | `build/report-beamer-v2.0.0.zip`，用于 Overleaf 的 Upload Project：五个 `.sty`、`template.tex`、`examples/`、README、CHANGELOG、使用指南（`docs/guide.md`）及其图片、LICENSE 和 `.latexmkrc`。打包后解压到 `build/dist-check/`，不借助本仓库的路径重新编译模板和示例（示例只把上一级目录加入 `TEXINPUTS`），证明压缩包可以单独使用；验证通过后 zip 才放到 `build/`，失败时不留下 zip |
+| `make dist` | `build/report-beamer-v2.0.1.zip`，用于 Overleaf 的 Upload Project：五个 `.sty`、`template.tex`、`examples/`、README、CHANGELOG、使用指南（`docs/guide.md`）及其图片、LICENSE 和 `.latexmkrc`。打包后解压到 `build/dist-check/`，不借助本仓库的路径重新编译模板和示例（示例只把上一级目录加入 `TEXINPUTS`），证明压缩包可以单独使用；验证通过后 zip 才放到 `build/`，失败时不留下 zip |
 | `make ctan` | `build/groupreport-ctan.zip`，CTAN 的目录结构：`groupreport/` 下放 README、CHANGELOG、LICENSE、五个 `.sty`，`doc/`（手册 PDF 与源文件、本指南和图片），`examples/`（模板和示例）。只打包，不上传 |
 | `make clean` | 删除 `build/` |
 
-每次 latexmk 最长运行 `TIMEOUT` 秒（默认 600，有 `timeout` 或 `gtimeout` 命令时生效）；`VERSION` 决定 dist 文件名中的版本号（默认 2.0.0）。还没有示例或手册源文件时，对应的目标只打印一行提示。
+每次 latexmk 最长运行 `TIMEOUT` 秒（默认 600，有 `timeout` 或 `gtimeout` 命令时生效）；`VERSION` 决定 dist 文件名中的版本号（默认 2.0.1）。还没有示例或手册源文件时，对应的目标只打印一行提示。
 
 ## 测试
 
@@ -464,7 +464,7 @@ default          errors=0   missing=0   overfull=0   pages=19   size=138187    t
 
 `.github/workflows/build.yml` 在 push 到 `main` 或 `nju-v2`、推送 `v*` 标签、每个 pull request 以及手动触发时，于 `texlive/texlive:latest` 容器中编译模板、示例和手册，运行 `make test`，再执行 `make dist ctan`，把 PDF、两个 zip 和测试结果作为 artifact 上传。推送 `v*` 标签时，另建一个 GitHub Release，附上 PDF 和两个 zip，说明取自 `CHANGELOG.md` 中对应版本的一节；不会提交到 CTAN。CI 镜像里没有霞鹜文楷等字体，所以 CI 生成的 PDF 用 TeX Live 回退字体，与预览图略有不同。
 
-**版本**：版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)，每个版本的变化记在 `CHANGELOG.md`。五个 `.sty` 的 `\ProvidesPackage` 写着同一个日期和版本（当前为 `2026/11/28 v2.0.0`），编译日志里可以看到，例如 `Package: beamerthemeGroupReport 2026/11/28 v2.0.0 Group meeting presentation theme`。发布新版本时，同时改五个 `\ProvidesPackage`、`Makefile` 的 `VERSION` 和 `CHANGELOG.md`，再打 `v<版本号>` 标签。
+**版本**：版本号遵循[语义化版本](https://semver.org/lang/zh-CN/)，每个版本的变化记在 `CHANGELOG.md`。五个 `.sty` 的 `\ProvidesPackage` 写着同一个日期和版本（当前为 `2026/11/28 v2.0.1`），编译日志里可以看到，例如 `Package: beamerthemeGroupReport 2026/11/28 v2.0.1 Group meeting presentation theme`。发布新版本时，同时改五个 `\ProvidesPackage`、`Makefile` 的 `VERSION` 和 `CHANGELOG.md`，再打 `v<版本号>` 标签。
 
 ## 从 v1 迁移
 

@@ -23,7 +23,7 @@
 # latexmk run (it prints nothing, and changes nothing, where biber works, e.g. on Linux).
 # The NJU emblem comes from the njuvisual package (TeX Live); nothing is downloaded.
 
-VERSION      ?= 2.0.0
+VERSION      ?= 2.0.1
 DECK         ?= template
 VARIANTS     ?=
 EXAMPLES_DIR ?= examples

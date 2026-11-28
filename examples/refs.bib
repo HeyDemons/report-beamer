@@ -1,10 +1,8 @@
 % Bibliography shared by the example decks (defense.tex, proposal.tex, english.tex; midterm.tex
-% does not load biblatex). Real, well-known papers only. Checked on 2026-11-28: titles, author
-% order and venues against Semantic Scholar (by arXiv ID), the two DOIs and their pages against
-% Crossref, the GPT-3 pages against the NeurIPS proceedings. Fields that could not be checked
-% (most page ranges, the tail of long author lists) are left out or end in "and others".
+% does not load biblatex). Real, well-known papers only. Fields that could not be checked (most
+% page ranges and DOIs, the tail of long author lists) are left out or end in "and others".
 %
-% Conventions for slides (see \slidecite and \figsource in README.md):
+% Conventions for slides (see \slidecite and \figsource in docs/guide.md):
 %   - booktitle holds the short venue name (ICLR, NeurIPS, CVPR, NAACL-HLT): the citation strip
 %     prints "[n] Author et al., <shorttitle or title>, <venue> <year>" on one line.
 %   - shorttitle shortens long titles in that strip; the bibliography still prints the title.
@@ -77,88 +75,109 @@
   eprinttype = {arXiv}
 }
 
-% ---------------------------------------------------------------- LLM reasoning and agents
-@inproceedings{wei2022cot,
-  author     = {Jason Wei and Xuezhi Wang and Dale Schuurmans and Maarten Bosma and others},
-  title      = {Chain-of-Thought Prompting Elicits Reasoning in Large Language Models},
-  shorttitle = {Chain-of-Thought Prompting},
-  booktitle  = {NeurIPS},
-  year       = {2022},
-  eprint     = {2201.11903},
-  eprinttype = {arXiv}
-}
-
-@inproceedings{yao2023react,
-  author     = {Shunyu Yao and Jeffrey Zhao and Dian Yu and Nan Du and Izhak Shafran and
-                Karthik Narasimhan and Yuan Cao},
-  title      = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
-  shorttitle = {{ReAct}},
+% ---------------------------------------------------------------- graphs and traffic forecasting
+% (defense.tex)
+@inproceedings{kipf2017gcn,
+  author     = {Thomas N. Kipf and Max Welling},
+  title      = {Semi-Supervised Classification with Graph Convolutional Networks},
+  shorttitle = {{GCN}},
   booktitle  = {ICLR},
-  year       = {2023},
-  eprint     = {2210.03629},
+  year       = {2017},
+  eprint     = {1609.02907},
   eprinttype = {arXiv}
 }
 
-@inproceedings{yang2024opro,
-  author     = {Chengrun Yang and Xuezhi Wang and Yifeng Lu and Hanxiao Liu and Quoc V. Le and
-                Denny Zhou and Xinyun Chen},
-  title      = {Large Language Models as Optimizers},
+@inproceedings{velickovic2018gat,
+  author     = {Petar Veli{\v{c}}kovi{\'c} and Guillem Cucurull and Arantxa Casanova and
+                Adriana Romero and Pietro Li{\`o} and Yoshua Bengio},
+  title      = {Graph Attention Networks},
   booktitle  = {ICLR},
-  year       = {2024},
-  eprint     = {2309.03409},
+  year       = {2018},
+  eprint     = {1710.10903},
   eprinttype = {arXiv}
 }
 
-% the arXiv version (its title differs from later versions)
-@online{khattab2023dspy,
-  author     = {Omar Khattab and Arnav Singhvi and Paridhi Maheshwari and Zhiyuan Zhang and
-                others},
-  title      = {{DSPy}: Compiling Declarative Language Model Calls into Self-Improving Pipelines},
-  shorttitle = {{DSPy}},
-  year       = {2023},
-  eprint     = {2310.03714},
-  eprinttype = {arXiv}
-}
-
-@inproceedings{hu2025adas,
-  author     = {Shengran Hu and Cong Lu and Jeff Clune},
-  title      = {Automated Design of Agentic Systems},
+@inproceedings{li2018dcrnn,
+  author     = {Yaguang Li and Rose Yu and Cyrus Shahabi and Yan Liu},
+  title      = {Diffusion Convolutional Recurrent Neural Network: Data-Driven Traffic Forecasting},
+  shorttitle = {{DCRNN}},
   booktitle  = {ICLR},
-  year       = {2025},
-  eprint     = {2408.08435},
+  year       = {2018},
+  eprint     = {1707.01926},
   eprinttype = {arXiv}
 }
 
-% ---------------------------------------------------------------- code generation and repair
-@online{chen2021codex,
-  author     = {Mark Chen and Jerry Tworek and Heewoo Jun and Qiming Yuan and
-                Henrique Ponde de Oliveira Pinto and Jared Kaplan and others},
-  title      = {Evaluating Large Language Models Trained on Code},
-  shorttitle = {Evaluating {LLMs} Trained on Code},
+@inproceedings{yu2018stgcn,
+  author     = {Bing Yu and Haoteng Yin and Zhanxing Zhu},
+  title      = {Spatio-Temporal Graph Convolutional Networks: A Deep Learning Framework for
+                Traffic Forecasting},
+  shorttitle = {{STGCN}},
+  booktitle  = {IJCAI},
+  year       = {2018},
+  eprint     = {1709.04875},
+  eprinttype = {arXiv}
+}
+
+@inproceedings{wu2019graphwavenet,
+  author     = {Zonghan Wu and Shirui Pan and Guodong Long and Jing Jiang and Chengqi Zhang},
+  title      = {Graph {WaveNet} for Deep Spatial-Temporal Graph Modeling},
+  shorttitle = {Graph {WaveNet}},
+  booktitle  = {IJCAI},
+  year       = {2019},
+  eprint     = {1906.00121},
+  eprinttype = {arXiv}
+}
+
+% ---------------------------------------------------------------- log analysis
+% (proposal.tex; midterm.tex writes its sources by hand)
+@inproceedings{xu2009console,
+  author     = {Wei Xu and Ling Huang and Armando Fox and David Patterson and Michael I. Jordan},
+  title      = {Detecting Large-Scale System Problems by Mining Console Logs},
+  shorttitle = {Mining Console Logs},
+  booktitle  = {SOSP},
+  year       = {2009}
+}
+
+@inproceedings{du2017deeplog,
+  author     = {Min Du and Feifei Li and Guineng Zheng and Vivek Srikumar},
+  title      = {{DeepLog}: Anomaly Detection and Diagnosis from System Logs through Deep Learning},
+  shorttitle = {{DeepLog}},
+  booktitle  = {CCS},
+  year       = {2017}
+}
+
+@inproceedings{he2017drain,
+  author     = {Pinjia He and Jieming Zhu and Zibin Zheng and Michael R. Lyu},
+  title      = {Drain: An Online Log Parsing Approach with Fixed Depth Tree},
+  shorttitle = {Drain},
+  booktitle  = {ICWS},
+  year       = {2017}
+}
+
+@inproceedings{zhang2019logrobust,
+  author     = {Xu Zhang and Yong Xu and Qingwei Lin and Bo Qiao and Hongyu Zhang and others},
+  title      = {Robust Log-Based Anomaly Detection on Unstable Log Data},
+  shorttitle = {{LogRobust}},
+  booktitle  = {ESEC/FSE},
+  year       = {2019}
+}
+
+@inproceedings{guo2021logbert,
+  author     = {Haixuan Guo and Shuhan Yuan and Xintao Wu},
+  title      = {{LogBERT}: Log Anomaly Detection via {BERT}},
+  shorttitle = {{LogBERT}},
+  booktitle  = {IJCNN},
   year       = {2021},
-  eprint     = {2107.03374},
+  eprint     = {2103.04475},
   eprinttype = {arXiv}
 }
 
-@inproceedings{lewis2020rag,
-  author     = {Patrick Lewis and Ethan Perez and Aleksandra Piktus and Fabio Petroni and
-                Vladimir Karpukhin and Naman Goyal and Heinrich K{\"u}ttler and Mike Lewis and
-                Wen-tau Yih and Tim Rockt{\"a}schel and Sebastian Riedel and Douwe Kiela},
-  title      = {Retrieval-Augmented Generation for Knowledge-Intensive {NLP} Tasks},
-  shorttitle = {Retrieval-Augmented Generation},
-  booktitle  = {NeurIPS},
-  year       = {2020},
-  eprint     = {2005.11401},
-  eprinttype = {arXiv}
-}
-
-@inproceedings{jimenez2024swebench,
-  author     = {Carlos E. Jimenez and John Yang and Alexander Wettig and Shunyu Yao and
-                Kexin Pei and Ofir Press and Karthik Narasimhan},
-  title      = {{SWE}-bench: Can Language Models Resolve Real-World {GitHub} Issues?},
-  shorttitle = {{SWE}-bench},
-  booktitle  = {ICLR},
-  year       = {2024},
-  eprint     = {2310.06770},
+@inproceedings{zhu2023loghub,
+  author     = {Jieming Zhu and Shilin He and Pinjia He and Jinyang Liu and Michael R. Lyu},
+  title      = {Loghub: A Large Collection of System Log Datasets for {AI}-driven Log Analytics},
+  shorttitle = {Loghub},
+  booktitle  = {ISSRE},
+  year       = {2023},
+  eprint     = {2008.06448},
   eprinttype = {arXiv}
 }

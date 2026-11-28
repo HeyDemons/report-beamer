@@ -1,5 +1,5 @@
 % !TeX program = xelatex
-% midterm.tex：硕士学位论文中期检查示例，与 proposal.tex 是同一个虚构课题（仓库级缺陷修复）。
+% midterm.tex：硕士学位论文中期检查示例，与 proposal.tex 是同一个虚构课题（微服务日志异常检测）。
 % 按中期检查的常见顺序组织：进展概览、已完成工作、存在问题、后续计划。
 %
 % 演示的主题功能：
@@ -10,7 +10,7 @@
 %   \transition{...}     本页页码左侧的紫色提示，只作用于这一页
 %   TikZ 样式 report fixed / report edit / report flow，\closingframe 结束页
 %
-% 实验数字全部是虚构的示例，在注释中标为“示例数据”。图片用 mwe 宏包的占位图。
+% 实验数字全部是虚构的示例，在来源行和注释中标为“示例数据”。图片用 mwe 宏包的占位图。
 %
 % 编译：
 %   在仓库根目录：     make examples            输出 build/examples/midterm.pdf
@@ -21,7 +21,7 @@
 \usetheme[font=serif,department=software]{GroupReport}
 \usetikzlibrary{positioning}
 
-\title{仓库级缺陷修复的代码智能体研究}
+\title{面向微服务系统的\texorpdfstring{\\}{}日志异常检测方法研究}% 封面上在这里换行，PDF 信息里不留空格
 \subtitle{硕士学位论文中期检查}
 \author[王五]{报告人：王五 \and 指导教师：赵六\ 副教授}% \and 在封面上是空白，在 PDF 作者信息里是逗号
 \institute{南京大学\ 软件学院\quad 软件工程专业}
@@ -41,9 +41,9 @@
     \key{开题计划} & \key{计划时间} & \key{当前状态}\\
     \midrule
     文献调研与基线复现 & 2026.12 -- 2027.02 & 已完成\\
-    内容一：结构感知检索 & 2027.02 -- 2027.05 & 已完成\\
-    内容二：迭代修复智能体 & 2027.04 -- 2027.08 & 进行中，原型已可运行\\
-    内容三：补丁验证 & 2027.07 -- 2027.09 & 未开始\\
+    内容一：鲁棒日志解析 & 2027.02 -- 2027.05 & 已完成\\
+    内容二：跨服务异常检测 & 2027.04 -- 2027.08 & 进行中，原型已可运行\\
+    内容三：原型系统 & 2027.07 -- 2027.09 & 未开始\\
     全量实验与论文撰写 & 2027.08 -- 2027.12 & 未开始\\
     \bottomrule
   \end{tabularx}}
@@ -53,83 +53,86 @@
 % ================================================================ 已完成工作
 \section{已完成工作}
 
-\begin{frame}{Structure-Aware Retrieval}
+\begin{frame}{Robust Log Parsing}
   \centering
   \begin{tikzpicture}[node distance=12mm]
-    \node[report fixed] (repo) {代码仓库};
-    \node[report edit, right=of repo] (parse) {解析\\目录树 + 调用图};
-    \node[report edit, right=16mm of parse] (rank) {候选文件\\相关度排序};
-    \node[report fixed, right=of rank] (out) {Top-5 文件\\及相关函数};
-    \node[report fixed, above=6mm of rank] (issue) {Issue 描述};
-    \draw[report flow] (repo) -- (parse);
-    \draw[report flow] (parse) -- node[report lab, above] {约 200 个} (rank);
-    \draw[report flow] (issue) -- (rank);
-    \draw[report flow] (rank) -- (out);
+    \node[report fixed] (log) {新版本日志};
+    \node[report edit, right=of log] (parse) {Drain 解析\\候选模板};
+    \node[report edit, right=16mm of parse] (match) {新旧模板\\对应与合并};
+    \node[report fixed, right=of match] (out) {更新后的\\模板库};
+    \node[report fixed, above=6mm of match] (old) {旧版本模板库};
+    \draw[report flow] (log) -- (parse);
+    \draw[report flow] (parse) -- node[report lab, above] {新模板} (match);
+    \draw[report flow] (old) -- (match);
+    \draw[report flow] (match) -- (out);
   \end{tikzpicture}\par
   \vspace{4mm}
   \raggedright
-  \labelrow[5.6em]{解析}{用 Python 的 ast 模块建立调用图，与目录树一起作为检索的候选范围。}
-  \labelrow[5.6em]{排序}{先按 issue 中出现的类名、函数名召回，再由模型对候选文件打分排序。}
-  % 学位论文第 3 章的初稿已写完这一部分。“约 200 个”为 SWE-bench Lite 上候选文件数的中位数（示例数据）。
+  \labelrow[5.6em]{解析}{用 Drain 的固定深度解析树提取候选模板，变量的位置记为 \texttt{<*>}。}
+  \labelrow[5.6em]{对应}{按 token 编辑距离和语义相似度匹配旧模板，匹配不上的作为新事件加入。}
+  % 学位论文第 3 章的初稿已写完这一部分。Drain 的做法见 He et al., ICWS 2017。
 \end{frame}
 
 % 结果表：最好的结果用 \key 标出，表下的 \figsource 写数据来源，结论一行写在最后。
 % \transition 在本页页码左侧提示下一页的内容。
-\begin{frame}{Retrieval Results}
+\begin{frame}{Parsing Results}
   \noindent{\tableformat
-  \begin{tabularx}{\linewidth}{@{}YL{25mm}L{25mm}L{30mm}@{}}
+  \begin{tabularx}{\linewidth}{@{}YL{25mm}L{29mm}L{27mm}@{}}
     \toprule
-    \key{检索方法} & \key{Top-1 命中率} & \key{Top-5 命中率} & \key{平均输入 token}\\
+    \key{解析方法} & \key{解析准确率} & \key{事件对应准确率} & \key{下游检测 F1}\\
     \midrule
-    BM25（文件级） & 38.0\% & 61.3\% & 27.4k\\
-    稠密检索（代码嵌入模型） & 41.7\% & 64.0\% & 25.9k\\
+    Drain（直接解析） & 95.1\% & 78.4\% & 70.2\%\\
+    Drain + 字符串相似度合并 & 94.6\% & 86.9\% & 77.5\%\\
     \midrule
-    \key{本文：结构感知检索} & \key{52.3\%} & \key{76.7\%} & \key{14.2k}\\
+    \key{本文：增量模板匹配} & \key{95.3\%} & \key{93.7\%} & \key{85.6\%}\\
     \bottomrule
   \end{tabularx}}
-  \figsource{来源：本组实验，SWE-bench Lite 全部 300 个 issue}
-  \takeaway{Top-5 命中率比 BM25 高 15.4 个百分点，输入 token 约少一半。}
-  \transition{下一项：修复智能体原型}
-  % 示例数据：命中 = 检索结果包含 gold patch 修改的文件；token 数为送入修复模型的平均长度。
+  \figsource{来源：示例数据，非真实实验结果（BGL 数据集上模拟版本更新）}
+  \takeaway{版本更新后，事件对应准确率和下游 F1 都比 Drain 高出 15 个百分点以上。}
+  \transition{下一项：跨服务检测原型}
+  % 示例数据：在 BGL 上随机改写 20% 的日志语句模拟版本更新，不是公开数据集的标准设置。
+  % 事件对应准确率 = 更新后的日志行被归到正确事件（与更新前同一语句对应的事件）的比例；
+  % 下游检测器固定为同一个 LSTM 序列模型，只替换解析结果。
 \end{frame}
 
-\begin{frame}{Repair Agent Prototype}
+\begin{frame}{Cross-Service Detection Prototype}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{.52\textwidth}
       \centering
       \includegraphics[width=.94\linewidth]{example-image-16x9}
-      \figsource{来源：原型系统的一条运行记录}
+      \figsource{来源：原型系统的一条检测记录（示例数据）}
     \end{column}
     \begin{column}{.44\textwidth}
       \key{已实现}
-      \detail{工具：读文件、搜索、编辑、运行测试；\\
-        测试失败的输出会写回上下文。}
+      \detail{按 trace ID 串联各服务的日志；\\
+        编码器已在正常日志上完成预训练。}
       \vspace{3mm}
 
       \key{正在做}
-      \detail{限制修改轮数；\\
-        把历史补丁压缩成摘要，缩短上下文。}
+      \detail{用少量标注样本微调；\\
+        按服务给出异常分数，便于定位。}
     \end{column}
   \end{columns}
-  % 左图为占位图：换成一条运行记录的截图（issue → 检索 → 补丁 → 测试输出）。
-  % Q&A 示例数据：开发子集 50 个 issue 中解决 9 个，其中 6 个需要两轮以上的修改。
+  % 左图为占位图：换成一条请求的检测记录截图（各服务的日志序列 → 异常分数 → 告警）。
+  % 编码器为 Transformer 结构，用 BERT 式的掩码事件预测做预训练（Vaswani et al. 2017；Devlin et al. 2019）。
+  % Q&A 示例数据：自建数据集的开发子集上，只用 5% 的标注时 F1 约为 78%，误报主要来自配置变更。
 \end{frame}
 
 % ================================================================ 存在问题
 \section{存在问题}
 
 \begin{frame}{Open Issues}
-  \point{1}{定位对了，补丁却没通过}{检索命中了相关文件的 issue 中，仍有一半以上的补丁无法通过测试，\\
-    主要是改动不完整或改错了函数。}
+  \point{1}{正常行为也会变化}{配置变更和业务高峰会改变正常请求的日志序列，\\
+    开发集上的误报大多来自这类变化。}
   \vspace{3mm}
 
-  \point{2}{上下文开销大}{多轮修改后，测试输出和历史补丁不断累积，\\
-    单个 issue 的输入可超过 100k token。}
+  \point{2}{部分请求缺少完整的 trace}{异步消息和定时任务不经过链路追踪，\\
+    这些日志无法串成请求级序列。}
   \vspace{3mm}
 
-  \point{3}{部分 issue 缺少可用的测试}{无法自动判断补丁是否正确，\\
-    需要内容三生成复现测试。}
-  % 示例数据：开发子集 50 个 issue 的错误分析，见学位论文第 4 章草稿。
+  \point{3}{标注成本仍然偏高}{微调所需的少量标注也要运维人员逐条确认，\\
+    需要在原型系统中优先推荐最值得标注的样本。}
+  % 示例数据：开发子集的误报分析，见学位论文第 4 章草稿。
 \end{frame}
 
 % ================================================================ 后续计划
@@ -141,9 +144,9 @@
     \toprule
     \key{时间} & \key{工作} & \key{预期结果}\\
     \midrule
-    2027.07 -- 2027.08 & 完成修复智能体，压缩历史上下文 & 开发子集解决率 $\geq 30\%$\\
-    2027.07 -- 2027.09 & 内容三：补丁验证与复现测试生成 & 覆盖缺少测试的 issue\\
-    2027.08 -- 2027.10 & SWE-bench Lite 全量实验与消融 & 投稿 1 篇会议论文\\
+    2027.07 -- 2027.08 & 完成跨服务检测，降低误报 & 开发集 F1 $\geq 85\%$\\
+    2027.07 -- 2027.09 & 内容三：原型系统与标注界面 & 接入采集、检测和告警\\
+    2027.08 -- 2027.10 & HDFS、BGL 和自建数据集全量实验 & 投稿 1 篇会议论文\\
     2027.10 -- 2027.12 & 学位论文撰写 & 完成初稿\\
     \bottomrule
   \end{tabularx}}

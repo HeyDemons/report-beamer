@@ -1,5 +1,5 @@
 % !TeX program = xelatex
-% defense.tex：硕士学位论文答辩示例。论文是虚构的（大模型智能体的自动设计），页面结构可以直接套用。
+% defense.tex：硕士学位论文答辩示例。论文是虚构的（时空图神经网络的交通预测），页面结构可以直接套用。
 %
 % 演示的主题功能：
 %   department=cs        封面和结束页在“校徽 | 南京大学”之后加计算机学院院徽
@@ -8,11 +8,12 @@
 %   biblatex（gb7714-2015） 表格里用 \parencite 写 [n]；\slidecite 在页底列出本页文献；
 %                        \printslidebibliography 生成参考文献页
 %   \figsource           图下的来源行（写 [文献键] 时自动生成“来源：作者 年份”）
-%   TikZ 样式 report fixed / report edit / report flow，pgfplots 图（主题配色）
+%   TikZ 样式 report fixed / report edit / report flow / report lab，pgfplots 图（主题配色）
 %   [standout] 强调页、\closingframe 结束页、\appendix 备用页（页码 A1，不计入总页数）
 %
 % 实验数字全部是虚构的示例，在注释中标为“示例数据”，结果页的来源行也写明“示例数据，非真实
 % 实验结果”；这些数字故意不与任何已发表的结果相同。引用的文献是真实论文，见 refs.bib。
+% 数据集的规模（传感器数、时间跨度、记录内容）是 METR-LA 和 PEMS-BAY 的真实情况，见 DCRNN 论文。
 % 图片用 mwe 宏包的占位图 example-image-*，换成你从论文 PDF 裁出的图即可。
 %
 % 编译（latexmk 会自动运行 biber 处理 refs.bib）：
@@ -28,7 +29,7 @@
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning}
 
-\title{大模型智能体的自动设计方法研究}
+\title{基于时空图神经网络的\texorpdfstring{\\}{}城市交通流量预测方法研究}% 封面上在这里换行，PDF 信息里不留空格
 \subtitle{硕士学位论文答辩}
 \author[张三]{答辩人：张三 \and 指导教师：李四\ 教授}% \and 在封面上是空白，在 PDF 作者信息里是逗号
 \institute{南京大学\ 计算机学院\quad 计算机科学与技术专业}
@@ -51,25 +52,25 @@
 
 % 三个 \point：Problem / Key idea / Method。\slidecite 把本页提到的文献列在页底。
 \begin{frame}{Motivation}
-  \point{1}{Problem：智能体的流程靠人工设计}{ReAct 等方法的推理步骤、工具调用和提示词都由研究者手工确定，\\
-    换一个任务，往往要重新设计和调试。}
+  \point{1}{Problem：路段之间的影响随时段变化}{DCRNN、STGCN 按道路距离构造邻接矩阵，全天使用同一张图；\\
+    但在早晚高峰，相距较远、没有直接相连的路段也会相互影响。}
   \vspace{3mm}
 
-  \point{2}{Key idea：把“设计智能体”本身变成搜索问题}{用代码表示智能体，由 Meta Agent 提出新设计，\\
-    在验证集上评估后存入 archive，再据此提出下一个设计。}
+  \point{2}{Key idea：让邻接矩阵随时段变化}{Graph WaveNet 已经从数据中学习邻接矩阵，但全天只有一张；\\
+    本文在节点嵌入之外加入时段嵌入，每个时段生成一张图。}
   \vspace{3mm}
 
-  \point{3}{Method：分层搜索 + 代理评估}{把搜索空间分成“模块组合”和“模块内部”两层，\\
-    再用小样本评估筛掉大部分候选，降低搜索成本。}
-  \slidecite{yao2023react,hu2025adas}
+  \point{3}{Method：时段自适应图 + 多尺度时间卷积}{空间上同时使用预定义图和时段自适应图，\\
+    时间上用三个膨胀率不同的分支，兼顾短期波动和较长的趋势。}
+  \slidecite{li2018dcrnn,yu2018stgcn,wu2019graphwavenet}
   % 来源：学位论文第 1 章 1.1–1.3 节。
 \end{frame}
 
 \begin{frame}{Contributions}
-  \labelrow[7em]{分层搜索空间}{先在模块组合上搜索结构，再在选中的结构内改写提示词与参数。}
-  \labelrow[7em]{代理评估}{每个候选先在 20 道题的小样本上打分，排名靠前的才做完整评估。}
-  \labelrow[7em]{实验验证}{在 DROP、MGSM、GPQA 三个基准上，与人工设计的方法和 ADAS 比较。}
-  \takeaway{目标：用更低的搜索成本，找到更好的智能体设计。}
+  \labelrow[7.5em]{时段自适应图}{用节点嵌入与时段嵌入生成邻接矩阵，早晚高峰可以学到不同的图。}
+  \labelrow[7.5em]{多尺度卷积}{三个分支的膨胀率分别为 1、2、4，输出按注意力权重融合。}
+  \labelrow[7.5em]{实验验证}{在 METR-LA 和 PEMS-BAY 上，与 DCRNN、STGCN、Graph WaveNet 比较。}
+  \takeaway{目标：让图结构随时段变化，提高长时预测的精度。}
   % 来源：学位论文第 1 章 1.4 节。
 \end{frame}
 
@@ -79,186 +80,219 @@
 % 表格里用 \parencite：gb7714-2015 的 \cite 是上标，\parencite 才是行内的 [n]。
 \begin{frame}{Related Work}
   \noindent{\tableformat
-  \begin{tabularx}{\linewidth}{@{}L{29mm}L{36mm}YL{25mm}@{}}
+  \begin{tabularx}{\linewidth}{@{}L{28mm}L{26mm}L{25mm}Y@{}}
     \toprule
-    \key{方法} & \key{设计对象} & \key{如何得到设计} & \key{评估信号}\\
+    \key{方法} & \key{空间建模} & \key{时间建模} & \key{邻接关系}\\
     \midrule
-    CoT \parencite{wei2022cot} & 提示中的推理示例 & 人工编写 & ---\\
-    ReAct \parencite{yao2023react} & 推理与动作交替的流程 & 人工设计 & ---\\
-    OPRO \parencite{yang2024opro} & 提示词文本 & 大模型按历史得分改写 & 训练集得分\\
-    DSPy \parencite{khattab2023dspy} & 由模型调用组成的程序 & 编译时优化提示与示例 & 自定义指标\\
-    ADAS \parencite{hu2025adas} & 智能体的完整代码 & Meta Agent 逐轮编写 & 验证集得分\\
+    GCN \parencite{kipf2017gcn} & 一阶谱域图卷积 & --- & 预定义\\
+    GAT \parencite{velickovic2018gat} & 邻居注意力加权 & --- & 预定义，边权随输入变化\\
+    DCRNN \parencite{li2018dcrnn} & 双向扩散卷积 & GRU 编解码器 & 按道路距离预定义\\
+    STGCN \parencite{yu2018stgcn} & 切比雪夫图卷积 & 门控一维卷积 & 按道路距离预定义\\
+    Graph WaveNet \parencite{wu2019graphwavenet} & 扩散卷积 & 膨胀因果卷积 & 预定义 + 自适应（全天相同）\\
     \midrule
-    \key{本文} & 分层的智能体代码 & 分层搜索 + 代理评估 & 小样本 + 验证集\\
+    \key{本文} & 扩散卷积 & 多尺度膨胀卷积 & 预定义 + 时段自适应\\
     \bottomrule
   \end{tabularx}}
-  \takeaway{ADAS 对每个候选都做完整评估，搜索成本随轮数线性增长。}
+  \takeaway{DCRNN、STGCN 和 Graph WaveNet 的图结构，在一天中都保持不变。}
   % 来源：学位论文第 2 章表 2.1；各方法的描述见对应论文的方法一节。
+  % GCN、GAT 是通用的图神经网络，本身不建模时间，列出来是因为后面的方法以它们为基础。
 \end{frame}
 
 % ================================================================ 3
-\section{分层搜索与代理评估}
+\section{时段自适应图与多尺度卷积}
 
-% 方法图用主题的 TikZ 样式：report edit = 被搜索的部分，report fixed = 固定的部分。
+% 方法图用主题的 TikZ 样式：report edit = 本文新增的模块，report fixed = 沿用的部分。
 \begin{frame}{Method Overview}
   \centering
-  \begin{tikzpicture}[node distance=12mm]
-    \node[report fixed] (meta) {Meta Agent};
-    \node[report edit, right=of meta] (cand) {候选智能体\\（Python 代码）};
-    \node[report fixed, right=of cand] (proxy) {代理评估\\（20 道题）};
-    \node[report fixed, right=of proxy] (full) {完整评估\\（验证集）};
-    \node[report fixed, below=7mm of cand] (arch) {Archive};
-    \draw[report flow] (meta) -- node[report lab, above] {提出} (cand);
-    \draw[report flow] (cand) -- (proxy);
-    \draw[report flow] (proxy) -- node[report lab, above] {前 20\%} (full);
-    \draw[report flow] (full) |- (arch);
-    \draw[report flow] (arch) -| node[report lab, pos=.25, below] {历史设计与得分} (meta);
+  \begin{tikzpicture}[node distance=10mm]
+    \node[report fixed] (in) {历史序列\\（过去 12 步）};
+    \node[report edit, right=of in] (tcn) {多尺度\\时间卷积};
+    \node[report fixed, right=of tcn] (gcn) {扩散图卷积};
+    \node[report fixed, right=of gcn] (out) {输出层\\（未来 12 步）};
+    \node[report fixed, below=8mm of tcn] (pre) {预定义图};
+    \node[report edit, below=8mm of out] (adj) {时段自适应图 $A_t$};
+    \draw[report flow] (in) -- (tcn);
+    \draw[report flow] (tcn) -- (gcn);
+    \draw[report flow] (gcn) -- (out);
+    \draw[report flow] (pre) -- (gcn);
+    \draw[report flow] (adj) -- (gcn);
+    \path (tcn.north) -- node[report lab, above=1mm] {时空块 $\times$ 4，层间残差连接} (gcn.north);
   \end{tikzpicture}\par
   \vspace{4mm}
   \raggedright
-  \labelrow[5.6em]{第一层}{Meta Agent 从模块库（规划、工具调用、反思、投票）中选择并组合模块。}
-  \labelrow[5.6em]{第二层}{结构固定后，只改写各模块内部的提示词与参数。}
-  \labelrow[5.6em]{代理评估}{小样本得分排在前 20\% 的候选，才进入完整评估并写入 archive。}
+  \labelrow[5.6em]{时间模块}{三个分支的膨胀率为 1、2、4，输出按注意力权重融合。}
+  \labelrow[5.6em]{空间模块}{扩散卷积同时使用预定义图和时段自适应图 $A_t$，每 30 分钟一张图。}
+  \labelrow[5.6em]{堆叠方式}{时间模块和空间模块组成一个时空块，共堆叠 4 层，层间使用残差连接。}
+  \slidecite{he2016resnet}
   % 来源：学位论文第 3 章图 3.1。
 \end{frame}
 
 % \figsource 紧跟在居中的图后面时，来源行与图的右边缘对齐。
 % 写 [文献键] 时自动生成“来源：作者 年份”，花括号里可以再补图号，例如 \figsource[key]{图 2}。
-\begin{frame}{Search Space: Agents as Code}
+\begin{frame}{Time-Aware Adaptive Adjacency}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{.5\textwidth}
       \centering
       \includegraphics[width=.92\linewidth]{example-image-a}
-      \figsource[hu2025adas]{}
+      \figsource[wu2019graphwavenet]{}
     \end{column}
     \begin{column}{.46\textwidth}
-      \key{ADAS 的做法}
-      \detail{智能体是一段 Python 代码（forward 函数），\\
-        Meta Agent 每轮写出一个完整的新智能体。}
+      \key{Graph WaveNet 的做法}
+      \detail{用两组节点嵌入相乘，得到自适应邻接矩阵；\\
+        训练结束后，这张图在一天中保持不变。}
       \vspace{3mm}
 
       \key{本文的改动}
-      \detail{代码分成“模块组合”和“模块内部”两层，\\
-        每轮只改其中一层，单步修改更小。}
+      \detail{节点嵌入先与时段嵌入相加，再相乘得到 $A_t$；\\
+        每 30 分钟一个时段，一天共 48 张图。}
     \end{column}
   \end{columns}
-  % 左图为占位图：换成从 ADAS 论文裁出的搜索空间示意图。
-  % 来源：Hu et al., ICLR 2025, §3；本文的分层见学位论文第 3.2 节。
+  % 左图为占位图：换成从 Graph WaveNet 论文裁出的自适应邻接矩阵示意图。
+  % 来源：Wu et al., IJCAI 2019，方法一节中的自适应邻接矩阵；本文的改动见学位论文第 3.2 节。
 \end{frame}
 
-% 图下的结论必须能从图中直接读出：ρ 写在图里，阴影区就是“前 20%”。
-\begin{frame}{Proxy Evaluation}
+% 图下的结论必须能从图中直接读出：峰值标在图里，虚线就是 Graph WaveNet 的固定值。
+\begin{frame}{Learned Graphs Follow Rush Hours}
   \centering
   \begin{tikzpicture}
-    \begin{axis}[width=92mm,height=46mm,only marks,
-        xlabel={小样本得分（20 道题）},ylabel={验证集得分},
-        xmin=30,xmax=85,ymin=30,ymax=82,xtick={30,40,...,80},ytick={40,50,...,80}]
-      \fill[reporttint] (axis cs:70,30) rectangle (axis cs:85,82);
-      \node[report lab,anchor=north east] at (axis cs:84.5,81.5) {前 20\%};
-      \node[report lab,anchor=north west] at (axis cs:31,81.5) {Spearman $\rho = 0.95$};
-      \addplot coordinates {(34,39)(38,34)(41,37)(45,47)(48,43)(52,45)(55,55)(58,50)
-        (60,52)(63,61)(66,57)(68,59)(72,67)(76,65)(81,72)};
+    \begin{axis}[width=96mm,height=46mm,
+        xlabel={时刻（时）},ylabel={两传感器间的边权},
+        xmin=0,xmax=24,ymin=0,ymax=0.6,xtick={0,3,...,24},ytick={0,0.1,...,0.5},
+        yticklabel style={/pgf/number format/fixed},
+        legend style={at={(0.5,0.97)},anchor=north,legend columns=2,
+          /tikz/every even column/.append style={column sep=4mm}},
+        clip=false]
+      \fill[reporttint] (axis cs:7,0) rectangle (axis cs:9,0.6);
+      \fill[reporttint] (axis cs:17,0) rectangle (axis cs:19,0.6);
+      \node[report lab,anchor=south] at (axis cs:8,0) {早高峰};
+      \node[report lab,anchor=south] at (axis cs:18,0) {晚高峰};
+      \addplot coordinates {(0,.05)(1,.04)(2,.04)(3,.04)(4,.05)(5,.08)(6,.15)(7,.31)(8,.42)
+        (9,.29)(10,.14)(11,.10)(12,.09)(13,.08)(14,.08)(15,.11)(16,.19)(17,.33)(18,.38)
+        (19,.24)(20,.12)(21,.08)(22,.06)(23,.05)(24,.05)};
+      \addlegendentry{本文（时段自适应）}
+      \addplot[densely dashed,thick,reportmuted,mark=none] coordinates {(0,.12)(24,.12)};
+      \addlegendentry{Graph WaveNet（固定）}
+      \node[report lab,anchor=south] at (axis cs:8,0.42) {0.42};
+      \node[report lab,anchor=south] at (axis cs:18,0.38) {0.38};
+      \node[report lab,anchor=south west] at (axis cs:24,0.12) {0.12};
     \end{axis}
   \end{tikzpicture}\par
+  \figsource{METR-LA 中两个相距约 6 km 的传感器；示例数据，非真实实验结果}
   \raggedright
-  \labelrow[5.6em]{排名一致}{小样本得分与验证集得分的排名基本一致（Spearman $\rho = 0.95$）。}
-  \labelrow[5.6em]{筛选}{阴影区（小样本前 20\%）的三个候选，正是验证集得分最高的三个。}
-  % 示例数据：学位论文第 3.3 节图 3.4，DROP 上一次搜索的 15 个候选。
-  % Q&A：其余基准上的 ρ 为 0.91（MGSM）和 0.78（GPQA，验证集只有 32 题，波动较大）。
+  \labelrow[5.6em]{高峰时段}{本文学到的边权在早晚高峰（阴影区）最高，分别为 0.42 和 0.38。}
+  \labelrow[5.6em]{固定的图}{Graph WaveNet 的自适应图全天只有一个值（0.12，虚线）。}
+  % 示例数据：学位论文第 3.2 节图 3.5；每小时取两个 30 分钟时段的平均，传感器编号见论文表 3.2。
+  % Q&A：两个传感器之间没有直接相连的道路，所以预定义图中这条边的权重为 0。
 \end{frame}
 
 % ================================================================ 4
 \section{实验与分析}
 
 \begin{frame}{Experimental Setup}
-  \labelrow[6.2em]{模型}{Meta Agent 与 Task Agent 均为 Qwen2.5-72B-Instruct。}
-  \labelrow[6.2em]{对比方法}{人工设计：CoT、ReAct；自动搜索：ADAS（按原文设置复现）。}
-  \labelrow[6.2em]{搜索预算}{每个基准搜索 30 轮，每轮 4 个候选；结果为 5 次运行的平均。}
+  \labelrow[6.2em]{数据划分}{两个数据集都按时间顺序，以 7 : 1 : 2 划分训练、验证和测试集。}
+  \labelrow[6.2em]{预测任务}{用过去 12 步（1 小时）预测未来 12 步，报告 15、30、60 分钟。}
+  \labelrow[6.2em]{对比方法}{HA、DCRNN、STGCN、Graph WaveNet（后三者按原文设置复现）。}
   \vspace{3mm}
   \noindent{\tableformat
-  \begin{tabularx}{\linewidth}{@{}L{26mm}YL{24mm}L{18mm}@{}}
+  \begin{tabularx}{\linewidth}{@{}L{22mm}YL{30mm}L{28mm}@{}}
     \toprule
-    \key{基准} & \key{任务} & \key{验证 / 测试} & \key{指标}\\
+    \key{数据集} & \key{采集范围} & \key{传感器 / 时间跨度} & \key{记录内容}\\
     \midrule
-    DROP & 需要离散推理的段落阅读理解 & 128 / 800 & F1\\
-    MGSM & 多语言小学数学应用题 & 128 / 800 & 准确率\\
-    GPQA & 研究生水平的科学选择题 & 32 / 166 & 准确率\\
+    METR-LA & 洛杉矶县高速公路的线圈检测器 & 207 / 4 个月 & 车速，5 分钟一条\\
+    PEMS-BAY & 旧金山湾区的 PeMS 系统 & 325 / 6 个月 & 车速，5 分钟一条\\
     \bottomrule
   \end{tabularx}}
+  % 数据集信息来自 DCRNN 论文（Li et al., ICLR 2018）的实验一节，是真实情况，不是示例数据。
+  % 两个数据集记录的都是车速（mph）；论文题目中的“交通流量”取广义，指路网的交通状态。
+  % HA（historical average）用历史同一时段的平均值预测，不看最近的输入，所以三个时长的误差相同。
   % 示例设置：学位论文第 4.1 节、附录 A。
 \end{frame}
 
 \begin{frame}{Main Results}
   \noindent{\tableformat
-  \begin{tabularx}{\linewidth}{@{}YL{22mm}L{22mm}L{22mm}L{30mm}@{}}
+  \begin{tabularx}{\linewidth}{@{}Y*{9}{c}@{}}
     \toprule
-    \key{方法} & \key{DROP F1} & \key{MGSM (\%)} & \key{GPQA (\%)} & \key{搜索成本（GPU 时）}\\
+    & \multicolumn{3}{c}{\key{15 分钟}} & \multicolumn{3}{c}{\key{30 分钟}} & \multicolumn{3}{c}{\key{60 分钟}}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+    \key{方法} & \key{MAE} & \key{RMSE} & \key{MAPE (\%)} & \key{MAE} & \key{RMSE} & \key{MAPE (\%)}
+      & \key{MAE} & \key{RMSE} & \key{MAPE (\%)}\\
     \midrule
-    CoT（人工设计） & 61.5 & 31.0 & 27.5 & ---\\
-    ReAct（人工设计） & 63.2 & 33.4 & 28.6 & ---\\
-    ADAS（复现） & 70.4 & 41.2 & 30.3 & 410\\
+    HA & 5.21 & 10.47 & 15.3 & 5.21 & 10.47 & 15.3 & 5.21 & 10.47 & 15.3\\
+    DCRNN & 3.18 & 6.17 & 8.4 & 3.64 & 7.38 & 10.3 & 4.19 & 8.71 & 12.4\\
+    STGCN & 3.27 & 6.36 & 8.7 & 3.93 & 7.89 & 11.1 & 5.08 & 10.12 & 14.6\\
+    Graph WaveNet & 3.08 & 5.96 & 8.1 & 3.52 & 7.16 & 9.8 & 4.03 & 8.42 & 11.8\\
     \midrule
-    \key{本文} & \key{73.1} & \key{45.6} & \key{32.0} & \key{138}\\
+    \key{本文} & \key{2.99} & \key{5.79} & \key{7.8} & \key{3.37} & \key{6.87} & \key{9.3}
+      & \key{3.81} & \key{7.95} & \key{11.0}\\
     \bottomrule
   \end{tabularx}}
-  \figsource{测试集，5 次运行的平均；示例数据，非真实实验结果}
-  \takeaway{本文在三个基准上都高于 ADAS，搜索成本约为它的三分之一。}
-  % 示例数据：学位论文第 4.2 节表 4.2，测试集，5 次运行的平均；标准差见备用页 A1。
+  \figsource{METR-LA 测试集，5 次运行的平均；示例数据，非真实实验结果}
+  \takeaway{本文在三个时长、三项指标上都最好，60 分钟 MAE 比 Graph WaveNet 低 0.22。}
+  % 示例数据：学位论文第 4.2 节表 4.2，测试集，5 次运行的平均；PEMS-BAY 见备用页 A1，标准差见 A2。
+  % DCRNN、STGCN、Graph WaveNet 是按原文设置复现的结果（见 Experimental Setup），表中不再逐行标注。
   % 示例里的数字是编的，并且故意不与任何已发表的结果相同；页面上用 \figsource 写明了这一点。
   % 真实的报告写真实的数字，来源行写数据出处（例如“测试集，5 次运行的平均”）。
+  % Q&A：与 Graph WaveNet 的 MAE 差距随时长增大：15 / 30 / 60 分钟分别为 0.09 / 0.15 / 0.22。
 \end{frame}
 
-\begin{frame}{Search Efficiency}
+% 条形图从 0 开始：画的是相对完整模型的增加量，而不是截断坐标轴后的 MAE 本身。
+\begin{frame}{Ablation Study}
   \centering
   \begin{tikzpicture}
-    \begin{axis}[width=96mm,height=46mm,
-        xlabel={搜索轮数},ylabel={验证集 F1（DROP）},
-        xmin=0,xmax=30,ymin=60,ymax=78,xtick={0,5,...,30},ytick={60,65,...,75},
-        legend pos=south east,clip=false]
-      \addplot coordinates {(0,62.0)(5,68.9)(10,72.1)(15,73.4)(20,74.2)(25,74.8)(30,75.2)};
-      \addlegendentry{本文}
-      \addplot coordinates {(0,62.0)(5,65.3)(10,67.6)(15,69.2)(20,70.3)(25,71.1)(30,71.6)};
-      \addlegendentry{ADAS（复现）}
-      \draw[densely dashed,reportrule] (axis cs:0,71.6) -- (axis cs:30,71.6);
-      \node[report lab,anchor=south] at (axis cs:10,72.1) {72.1};
-      \node[report lab,anchor=south east] at (axis cs:30,75.2) {75.2};
-      \node[report lab,anchor=south west] at (axis cs:0,71.6) {71.6};
+    \begin{axis}[xbar,width=96mm,height=40mm,bar width=4.5mm,
+        xmin=0,xmax=0.3,xtick={0,0.05,...,0.3},
+        xticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2},
+        ymin=0.4,ymax=3.6,ytick={1,2,3},
+        yticklabels={去掉时段嵌入,单尺度时间卷积,只用预定义图},
+        xlabel={60 分钟 MAE 的增加量（完整模型为 3.81）},
+        ytick style={draw=none},
+        nodes near coords,point meta=explicit symbolic,nodes near coords align=horizontal,
+        every node near coord/.append style={anchor=west,font=\fontsize{7.8}{9}\selectfont,
+          text=reportink},
+        clip=false]
+      \addplot[fill=reportpurple,draw=none] coordinates {(0.11,1) [+0.11] (0.13,2) [+0.13]
+        (0.24,3) [+0.24]};
     \end{axis}
   \end{tikzpicture}\par
-  \figsource{验证集；示例数据，非真实实验结果}
+  \figsource{METR-LA 测试集，5 次运行的平均；示例数据，非真实实验结果}
   \raggedright
-  \labelrow[5.6em]{搜索效率}{本文第 10 轮（72.1）已超过 ADAS 搜索 30 轮后的得分（71.6，虚线）。}
-  \labelrow[5.6em]{最终得分}{30 轮后本文为 75.2，比 ADAS 高 3.6。}
-  % 示例数据：学位论文第 4.3 节图 4.3，每一轮取到当前为止最好的候选。
+  \labelrow[5.6em]{影响最大}{只用预定义图（去掉自适应图）时，60 分钟 MAE 增加 0.24。}
+  \labelrow[5.6em]{其余模块}{改用单尺度卷积或去掉时段嵌入，MAE 分别增加 0.13 和 0.11。}
+  % 示例数据：学位论文第 4.3 节表 4.4。三个变体的 60 分钟 MAE 分别为 4.05、3.94、3.92。
+  % “去掉时段嵌入”即自适应图全天固定（与 Graph WaveNet 的做法相同），其余部分不变。
 \end{frame}
 
 % 强调页：紫色满版、白色大字，不计入总页数，也没有进度条。
 \begin{frame}[standout]
-  先搜结构、再调细节，\\
-  比每轮重写整个智能体更省、更好
+  早高峰和平峰的路网，\\
+  应该是两张不同的图
 \end{frame}
 
 % ================================================================ 5
 \section{总结与展望}
 
 \begin{frame}{Summary}
-  \point{1}{分层搜索空间}{模块组合与模块内部分开搜索，每轮的修改更小、更容易评估。}
+  \point{1}{时段自适应图}{节点嵌入加上时段嵌入，每个时段生成一张图；学到的边权随早晚高峰变化。}
   \vspace{3mm}
 
-  \point{2}{代理评估}{20 道题的小样本排名与完整评估一致，只有前 20\% 的候选做完整评估。}
+  \point{2}{多尺度时间卷积}{三个膨胀率不同的分支按注意力融合；改用单尺度时，60 分钟 MAE 增加 0.13。}
   \vspace{3mm}
 
-  \point{3}{实验结果}{三个基准上都高于 ADAS，搜索成本约为它的三分之一。}
+  \point{3}{实验结果}{两个数据集、三个时长的全部指标都最好；\\
+    60 分钟 MAE 比 Graph WaveNet 低 0.22（METR-LA）和 0.15（PEMS-BAY）。}
+  % 0.22 见 Main Results，0.15 见备用页 A1。示例数据。
 \end{frame}
 
 \begin{frame}{Limitations and Future Work}
   \key{局限}
-  \detail{模块库仍需人工定义；GPQA 这类验证集很小的基准上，代理评估的排名波动较大。}
+  \detail{时段嵌入只区分一天中的时刻，不区分工作日和周末；\\
+    交通事故等突发事件发生时，60 分钟预测的误差仍然较大。}
   \vspace{4mm}
 
   \key{展望}
-  \labelrow[5.6em]{模块发现}{让 Meta Agent 自己提出新模块，逐步扩充模块库。}
-  \labelrow[5.6em]{新任务}{把方法用到代码修复等需要执行环境、评估更贵的任务上。}
+  \labelrow[5.6em]{外部信息}{把天气、节假日和交通事件信息，加入时段嵌入。}
+  \labelrow[5.6em]{更大路网}{邻接矩阵的计算量随传感器数平方增长，需要稀疏化才能用于全市路网。}
+  % 突发事件的案例分析见学位论文第 4.5 节。
 \end{frame}
 
 % 参考文献页：一页放不下时自动续页，续页标题为“参考文献 II”。
@@ -270,19 +304,43 @@
 % ================================================================ 备用页
 % \appendix 之后的页面编号为 A1、A2……，不计入总页数，也没有进度条，留给提问时翻到。
 \appendix
-\begin{frame}{Backup: Hyperparameters and Variance}
+\begin{frame}{Backup: Results on PEMS-BAY}
   \noindent{\tableformat
-  \begin{tabularx}{\linewidth}{@{}L{40mm}L{24mm}Y@{}}
+  \begin{tabularx}{\linewidth}{@{}Y*{9}{c}@{}}
+    \toprule
+    & \multicolumn{3}{c}{\key{15 分钟}} & \multicolumn{3}{c}{\key{30 分钟}} & \multicolumn{3}{c}{\key{60 分钟}}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+    \key{方法} & \key{MAE} & \key{RMSE} & \key{MAPE (\%)} & \key{MAE} & \key{RMSE} & \key{MAPE (\%)}
+      & \key{MAE} & \key{RMSE} & \key{MAPE (\%)}\\
+    \midrule
+    HA & 3.36 & 6.83 & 7.9 & 3.36 & 6.83 & 7.9 & 3.36 & 6.83 & 7.9\\
+    DCRNN & 1.59 & 3.39 & 3.4 & 2.00 & 4.57 & 4.5 & 2.38 & 5.45 & 5.6\\
+    STGCN & 1.57 & 3.41 & 3.3 & 2.08 & 4.91 & 4.8 & 2.86 & 6.54 & 6.7\\
+    Graph WaveNet & 1.50 & 3.15 & 3.1 & 1.87 & 4.26 & 4.2 & 2.24 & 5.20 & 5.3\\
+    \midrule
+    \key{本文} & \key{1.46} & \key{3.06} & \key{3.0} & \key{1.79} & \key{4.09} & \key{4.0}
+      & \key{2.09} & \key{4.86} & \key{5.0}\\
+    \bottomrule
+  \end{tabularx}}
+  \figsource{PEMS-BAY 测试集，5 次运行的平均；示例数据，非真实实验结果}
+  \takeaway{PEMS-BAY 上的结论与 METR-LA 相同，60 分钟 MAE 比 Graph WaveNet 低 0.15。}
+  % 示例数据：学位论文第 4.2 节表 4.3。
+\end{frame}
+
+\begin{frame}{Backup: Training Settings and Variance}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}L{40mm}L{30mm}Y@{}}
     \toprule
     \key{参数} & \key{取值} & \key{说明}\\
     \midrule
-    搜索轮数 / 每轮候选 & 30 / 4 & 与 ADAS 复现使用相同预算\\
-    代理评估题数 & 20 & 从验证集中按难度分层抽样\\
-    进入完整评估的比例 & 前 20\% & 每轮至少 1 个\\
-    采样温度 & 0.8 / 0.5 & Meta Agent / Task Agent\\
-    标准差（5 次运行） & 0.6 / 1.1 / 1.4 & DROP / MGSM / GPQA，本文方法\\
+    时空块层数 / 隐藏维度 & 4 / 64 & 两个数据集相同\\
+    节点嵌入 / 时段嵌入维度 & 16 / 16 & 时段按 30 分钟划分，共 48 个\\
+    膨胀率（三个分支） & 1 / 2 / 4 & 卷积核大小均为 2\\
+    优化器 / 学习率 / 批大小 & Adam / 0.001 / 64 & 验证集 MAE 连续 10 轮不降时停止训练\\
+    标准差（5 次运行） & 0.02 / 0.01 & 60 分钟 MAE，METR-LA / PEMS-BAY\\
     \bottomrule
   \end{tabularx}}
+  \figsource{示例数据，非真实实验结果}
   % 示例数据：学位论文附录 A 表 A.1。
 \end{frame}
 

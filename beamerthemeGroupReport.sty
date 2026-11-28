@@ -46,7 +46,7 @@
 %   \tableformat, column types L{width} and Y     tables (with booktabs + tabularx)
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerthemeGroupReport}[2026/11/28 v2.0.0 Group meeting presentation theme]
+\ProvidesPackage{beamerthemeGroupReport}[2026/11/28 v2.0.1 Group meeting presentation theme]
 \RequirePackage{iftex}
 \RequireXeTeX
 
@@ -120,9 +120,9 @@
   \par\noindent\makebox[7.2mm][l]{\numdisc{#1}}%
   \parbox[t]{\dimexpr\linewidth-7.2mm\relax}{\key{#2}\detail{#3}}\par}
 
-% TikZ styles for method diagrams (fixed vs. editable components), as used in the talks:
-%   report box    rounded node base style        report fixed  grey, human-designed part
-%   report edit   purple, part that is searched   report flow   arrow between components
+% TikZ styles for method diagrams (fixed vs. editable components):
+%   report box    rounded node base style        report fixed  grey, fixed (e.g. frozen) part
+%   report edit   purple, part that is changed    report flow   arrow between components
 %   report lab    small muted label on an arrow
 \tikzset{
   report box/.style={rounded corners=1.2mm,minimum width=22mm,minimum height=8mm,align=center,
@@ -137,16 +137,16 @@
 
 % ---------------------------------------------------------------- sources and citations
 % \figsource{text}        one muted line in the caption size, flush right under a figure:
-%                           \includegraphics[width=.8\linewidth]{fig}\figsource{来源：ADAS, Fig.~3}
+%                           \includegraphics[width=.8\linewidth]{fig}\figsource{来源：ResNet, Fig.~2}
 %                         Directly after a centred figure narrower than the column it ends at
 %                         the figure's right edge (the last line is measured), elsewhere at the
 %                         right edge of the column (so put it before a \caption to align it
 %                         with the figure). Long text wraps, ragged left.
-% \figsource[key]{text}   with biblatex: "来源：Hu et al. 2025, text" ("Source: ..." with
+% \figsource[key]{text}   with biblatex: "来源：He et al. 2016, text" ("Source: ..." with
 %                         lang=en; the entry's shorthand, if any, replaces name and year; empty
 %                         text gives just the citation). Without biblatex the key is ignored.
 % \slidecite{key1,key2}   with biblatex: one muted line at the bottom of the frame, above the
-%                         footline and below any footnotes ("[1] Hu et al., Title, Venue 2025;
+%                         footline and below any footnotes ("[1] He et al., Title, Venue 2016;
 %                         ..."), collected over the frame (each key once) and cut with an
 %                         ellipsis if it is longer than the line. The keys are also \nocite'd,
 %                         so they are in the bibliography. Without biblatex the keys are printed.

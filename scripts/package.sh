@@ -20,7 +20,7 @@
 # On macOS, biber is made runnable for the dist check by scripts/biber-shim.sh.
 #
 # Usually called from the Makefile (make dist / make ctan). Environment:
-#   VERSION       version in the dist file name (default 2.0.0)
+#   VERSION       version in the dist file name (default 2.0.1)
 #   EXAMPLES_DIR  examples folder (default examples)
 #   MANUAL_TEX    manual source (default docs/manual.tex); its folder is copied to doc/
 #   MANUAL_PDF    built manual (default build/manual.pdf); used only when MANUAL_TEX exists
@@ -28,7 +28,7 @@
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
-VERSION=${VERSION:-2.0.0}
+VERSION=${VERSION:-2.0.1}
 EXAMPLES_DIR=${EXAMPLES_DIR:-examples}
 MANUAL_TEX=${MANUAL_TEX:-docs/manual.tex}
 MANUAL_PDF=${MANUAL_PDF:-build/manual.pdf}

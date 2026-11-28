@@ -33,23 +33,23 @@
     \begin{column}{.48\textwidth}
       \begin{figure}
         \includegraphics[width=.7\linewidth,height=30mm]{example-image-a}
-        \figsource[hu2025adas]{Fig.~3}
+        \figsource[he2016resnet]{Fig.~2}
       \end{figure}
       \figsource{来源：作者绘制}
     \end{column}
     \begin{column}{.48\textwidth}
       \includegraphics[width=\linewidth,height=26mm]{example-image-b}
-      \figsource[zhang2025dgm]{}
+      \figsource[srivastava2014dropout]{}
       \figsource[wang2024cn]{图 2}
     \end{column}
   \end{columns}
-  正文引用：\cite{smith2023two}，\textcite{hu2025adas}，\parencite{wang2024cn}。
+  正文引用：\cite{smith2023two}，\textcite{he2016resnet}，\parencite{wang2024cn}。
 \end{frame}
 
 \begin{frame}{Slide citations with an overlay}
   \begin{itemize}
-    \item ADAS 搜索整个 agent 的代码\slidecite{hu2025adas}。
-    \item DGM 修改自身代码\slidecite{zhang2025dgm,hu2025adas}\footnote{脚注与引用条同时出现。}
+    \item ResNet 用残差连接训练深层网络\slidecite{he2016resnet}。
+    \item Dropout 随机丢弃神经元\slidecite{srivastava2014dropout,he2016resnet}\footnote{脚注与引用条同时出现。}
     \pause
     \item 中文文献\slidecite{wang2024cn}，正文引用 \cite{smith2023two}。
   \end{itemize}
@@ -58,7 +58,7 @@
 
 \begin{frame}{A strip longer than one line}
   五条引用，超出一行时以省略号截断。
-  \slidecite{hu2025adas, zhang2025dgm, zhang2026hyper, wang2024cn, smith2023two}
+  \slidecite{he2016resnet, srivastava2014dropout, hinton2015distilling, wang2024cn, smith2023two}
 \end{frame}
 
 \begin{frame}{A full frame with a strip}
@@ -71,12 +71,12 @@
     \item 第六行：Excepteur sint occaecat cupidatat non proident.
     \item 第七行：最后一行。
   \end{itemize}
-  \slidecite{zhang2026hyper}
+  \slidecite{hinton2015distilling}
 \end{frame}
 
 % the strip on a purple standout page: regular weight, light text, white labels
 \begin{frame}[standout]
-  强调页上的引用\slidecite{hu2025adas,zhang2025dgm}
+  强调页上的引用\slidecite{he2016resnet,srivastava2014dropout}
 \end{frame}
 
 \begin{frame}[allowframebreaks]{参考文献（\textbackslash printbibliography）}

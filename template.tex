@@ -95,7 +95,7 @@
   \vspace{3mm}
 
   \point{3}{Method：方法名称}{用两行讲清方法的输入、过程和输出。\\
-    术语保留英文，例如 archive、validation set。}
+    术语保留英文，例如 backbone、validation set。}
   % 来源：Paper A §1–3。
 \end{frame}
 
@@ -114,21 +114,21 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 实验设置
-% \fm{} 用于次要信息，例如任务名下方的评测模型。
+% \fm{} 用于次要信息，例如 benchmark 名称下方的数据领域。
 \begin{frame}{Paper A: Experimental Settings}
-  \labelrow[6.8em]{Meta Agent}{使用的模型与职责。}
-  \labelrow[6.8em]{Task Agent}{使用的模型与职责；baseline 使用同一模型。}
+  \labelrow[6.8em]{Backbone}{使用的模型与规模。}
+  \labelrow[6.8em]{Baseline}{对比的方法；与本文使用同一 backbone。}
   \vspace{2.8mm}
   \noindent{\tableformat
   \begin{tabularx}{\linewidth}{@{}L{26mm}YL{18mm}L{16mm}@{}}
     \toprule
-    \key{Benchmark}\newline\fm{评测用 FM} & \key{任务内容} & \key{数据划分} & \key{指标}\\
+    \key{Benchmark}\newline\fm{数据领域} & \key{任务内容} & \key{数据划分} & \key{指标}\\
     \midrule
-    Benchmark 1\newline\fm{GPT-4o} & 任务输入与模型输出 & 128 / 800 & F1\\
-    Benchmark 2\newline\fm{Claude} & 任务输入与模型输出 & 32 / 166 & 准确率\\
+    Benchmark 1\newline\fm{图像} & 任务输入与模型输出 & 800 / 200 & F1\\
+    Benchmark 2\newline\fm{文本} & 任务输入与模型输出 & 120 / 480 & 准确率\\
     \bottomrule
   \end{tabularx}}
-  \detail{一句话说明搜索预算与对比对象。}
+  \detail{一句话说明训练设置与对比对象。}
   % 来源：Paper A §4, App. B。
 \end{frame}
 

@@ -6,6 +6,17 @@
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-11-28
+
+主题代码没有功能变化，只改了示例、文档和打包。
+
+### 变更
+
+- 示例换成新的虚构课题：答辩 `examples/defense.tex` 改为「基于时空图神经网络的城市交通流量预测方法研究」，开题 `examples/proposal.tex` 和中期 `examples/midterm.tex` 改为「面向微服务系统的日志异常检测方法研究」；`examples/refs.bib` 随之换成这两个方向的真实论文。实验数字仍是虚构的，结果页标注“示例数据，非真实实验结果”。
+- 使用手册、模板、测试和主题注释中的演示用例改用通用例子（ResNet、GCN、Encoder / Adapter 等）。
+- README 改写为项目首页：简介、效果图、特性、快速开始、选项一览、示例、文档入口、致谢与许可；原来的完整参考移到新的使用指南 `docs/guide.md`，并新增效果图 `docs/images/`。
+- `make dist` 和 `make ctan` 的压缩包加入使用指南、效果图和 `CHANGELOG.md`；CTAN 包中 README 的链接指向包内路径。
+
 ## [2.0.0] - 2026-11-28
 
 页面仍是 v1 的极简样式：白底，左上角南京大学校徽，标题下一条紫色细线。在此基础上新增了设计过的结构页，字体、颜色和校徽改为可配置，增加了引用、讲稿、高对比度等报告功能，并补充了示例、手册、测试、CI 和打包。
@@ -116,6 +127,7 @@
 - `.latexmkrc` 让 `latexmk` 默认使用 XeLaTeX。
 - README：写作约定与常见问题。
 
-[Unreleased]: https://github.com/HeyDemons/report-beamer/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/HeyDemons/report-beamer/compare/v1.0.0...v2.0.0
-[1.0.0]: https://github.com/HeyDemons/report-beamer/releases/tag/v1.0.0
+[Unreleased]: https://github.com/HeyDemons/report-beamer/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/HeyDemons/report-beamer/compare/v2.0.0...v2.0.1
+[2.0.0]: https://github.com/HeyDemons/report-beamer/compare/4faa289...v2.0.0
+[1.0.0]: https://github.com/HeyDemons/report-beamer/commit/4faa289
