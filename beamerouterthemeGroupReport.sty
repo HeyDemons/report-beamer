@@ -1,0 +1,598 @@
+% beamerouterthemeGroupReport.sty — page frame of the GroupReport theme:
+% emblem, frame title and rule, footline, and the structure pages (cover, section page,
+% closing page, standout frames). Loaded by beamerthemeGroupReport.sty.
+%
+% Geometry of a normal frame (page 160mm x 90mm):
+%   emblem   9mm wide, top-left corner at (3.33mm, 3.56mm)
+%   title    first baseline 2.6mm + one title baselineskip below the top, starting at x = 15.1mm
+%   rule     reportpurple, 1.04pt, from x = 15.1mm to paperwidth - 4mm, centred at y = 11.03mm
+%            for a one-line title (or no title); it moves down by the extra height of a wrapped
+%            title or a frame subtitle, and the frame content moves down with it.
+%   footline page number n / N, 6mm from the right edge, baseline 2.2mm above the bottom.
+% [plain] frames drop the footline; they keep the emblem and rule only when they have a title.
+% A frame with a subtitle but no title shows neither (beamer discards the title box when the
+% title is empty); give it a title.
+%   progress=bar  a .6pt bar 1pt under the rule, as long as the rule: a light track with the
+%                 reportpurple part growing with the frame number (n / N; appendix frames,
+%                 plain frames and structure pages have none).
+%   contrast=high rule 1.5pt instead of 1.04pt (same centre line), no watermark on the
+%                 structure pages, darker lockup divider and section number.
+%   department=x  the school's emblem joins the cover and closing lockups (emblem | name |
+%                 school emblem); the corner emblem on normal frames stays the NJU emblem.
+%   notes=show|right  beamer notes pages (right: on a second screen, pgfpages), styled below.
+%
+% The structure pages are typeset in the frame body into boxes and positioned absolutely by
+% the background template at shipout, so they do not depend on [c]/[t] or on a second run.
+% The background template draws the decoration (lockup, watermark) and the text; if a deck
+% replaces or clears the background template, the text is still drawn (from the
+% shipout/foreground hook), only the decoration goes.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerouterthemeGroupReport}[2026/11/28 v2.0.0 GroupReport outer theme]
+\RequirePackage{appendixnumberbeamer}
+\mode<presentation>
+
+% ---------------------------------------------------------------- guards
+% Interfaces from the colour and font layers (spec section 3). Fallbacks only apply when a
+% layer does not provide them; the layers are loaded before this file.
+\@ifundefined{ifGRhasemblem}{\newif\ifGRhasemblem}{}
+\providecommand\GR@size@frametitle{\fontsize{13.4}{15.4}}
+\providecommand\GR@size@title{\fontsize{20}{23}}
+\providecommand\GR@size@subtitle{\fontsize{12}{15}}
+\providecommand\GR@size@author{\fontsize{11}{14}}
+\providecommand\GR@size@detail{\fontsize{9.3}{12.3}}
+\providecommand\GR@size@lead{\fontsize{11.2}{14.8}}
+\providecommand\GR@size@caption{\fontsize{8.6}{10.6}}
+\providecommand\GR@size@framesubtitle{\fontsize{9.5}{11.5}}
+\providecommand\GR@size@sectiontitle{\fontsize{18}{22}}
+\providecommand\GR@size@sectionnumber{\fontsize{40}{40}}
+\providecommand\GR@size@closing{\fontsize{24}{28}}
+\providecommand\GR@size@closingsub{\fontsize{12}{15}}
+\providecommand\GR@size@footline{\fontsize{6.5}{7.3}}
+\providecommand\GR@size@pagenumber{\fontsize{6.5}{7.3}}
+\providecommand\GR@size@transition{\fontsize{9}{11}}
+\providecommand\GR@size@standout{\fontsize{22}{26}}
+
+% \GR@o@ifopt{<option>}{<value>}{<true>}{<false>}: compare a theme option with a value.
+\def\GR@o@ifopt#1#2{\def\GR@o@tmp{#2}\expandafter\ifx\csname GR@opt@#1\endcsname\GR@o@tmp
+  \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+
+% Shapes and light colours that depend on contrast=. Normal values first (unchanged from v2.0
+% round 2); contrast=high replaces them. The palette itself (ink, muted, rule, tints) is
+% redefined by the colour layer.
+\def\GR@o@rulethick{1.04pt}       % frame-title rule
+\def\GR@o@rulehalf{.52pt}         % half of it: the rule is centred on \GR@o@rulepos
+\def\GR@o@dividercolour{reportpurple!30}   % thin divider in the lockups
+\def\GR@o@numbercolour{reportpurple!55}    % big section number
+\def\GR@o@standouttitlecolour{white!78!reportpurple}
+\def\GR@o@trackcolour{reportpurple!20}     % progress bar track
+\newif\ifGR@o@watermark \GR@o@watermarktrue
+\GR@o@ifopt{contrast}{high}{%
+  \def\GR@o@rulethick{1.5pt}\def\GR@o@rulehalf{.75pt}%
+  \def\GR@o@dividercolour{reportpurple!70}%
+  \def\GR@o@numbercolour{reportpurple!85}%
+  \def\GR@o@standouttitlecolour{white}%
+  \def\GR@o@trackcolour{reportpurple!30}%
+  \GR@o@watermarkfalse
+}{}
+
+% ---------------------------------------------------------------- page frame
+\setbeamersize{text margin left=13mm,text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+
+\newdimen\GR@o@x       % left edge of frame title, rule and structure-page text
+\GR@o@x=15.1mm
+\newdimen\GR@o@ruledefault
+\GR@o@ruledefault=11.03mm
+\newdimen\GR@o@rulepos  % rule position of the current page, set by the frametitle template
+\GR@o@rulepos=\GR@o@ruledefault
+\newbox\GR@o@titlebox
+
+% ---------------------------------------------------------------- emblem
+% \reportlogo / \setreportlogo{file}: a custom logo file replaces the NJU emblem everywhere;
+% \setreportlogo{} removes the logo (as logo=none does).
+% Without \setreportlogo the emblem comes from njuvisual through \reportemblem.
+\newif\ifGR@o@customlogo
+\newcommand{\reportlogo}{assets/nju-emblem-purple.pdf}
+\newcommand{\setreportlogo}[1]{\renewcommand{\reportlogo}{#1}\global\GR@o@customlogotrue}
+% \GR@o@iflogofile{<yes>}{<no>}: \reportlogo names an existing file (not empty).
+\def\GR@o@iflogofile{\if\relax\detokenize\expandafter{\reportlogo}\relax
+  \expandafter\@secondoftwo\else\expandafter\GR@o@iflogofile@\fi}
+\def\GR@o@iflogofile@{\IfFileExists{\reportlogo}}
+% True when the NJU emblem (and name lockup) should be drawn.
+\newif\ifGR@o@emblem
+\def\GR@o@checkemblem{\GR@o@emblemfalse
+  \ifGR@o@customlogo\else\GR@o@ifopt{logo}{none}{}{%
+    \ifGRhasemblem\ifdefined\reportemblem\GR@o@emblemtrue\fi\fi}\fi}
+% \GR@o@logo{<width>}: the corner logo at the given width (nothing when there is none).
+\def\GR@o@logo#1{\GR@o@checkemblem
+  \ifGR@o@customlogo\GR@o@iflogofile{\includegraphics[width=#1]{\reportlogo}}{}%
+  \else\ifGR@o@emblem\reportemblem{#1}\fi\fi}
+
+% \GR@o@cache{<name>}{<content>}: typeset content once into a global box (in the frame body,
+% not in the output routine) and reuse it. The VI assets themselves are cached as PDF forms
+% by the colour layer, so the boxes only hold references. <name> is letters only.
+\def\GR@o@cache#1#2{%
+  \@ifundefined{GR@o@box@#1}{%
+    \expandafter\newbox\csname GR@o@box@#1\endcsname
+    \global\expandafter\setbox\csname GR@o@box@#1\endcsname\hbox{\color@begingroup#2\color@endgroup}%
+    \expandafter\gdef\csname GR@o@cached@#1\endcsname{\expandafter\copy\csname GR@o@box@#1\endcsname}%
+  }{}}
+\def\GR@o@usecached#1{\@ifundefined{GR@o@cached@#1}{}{\csname GR@o@cached@#1\endcsname}}
+
+% Assets of the structure pages: a lockup (emblem + calligraphic name, or the custom logo)
+% and a large, very light emblem used as a watermark at the right edge. With lang=en the
+% lockup uses the NANJING UNIVERSITY wordmark instead of the calligraphic 南京大学.
+\def\GR@o@lockupemblemwd{12.6mm}
+\def\GR@o@prepareassets{%
+  \GR@o@checkemblem
+  \ifGR@o@customlogo
+    \GR@o@cache{lockup}{\GR@o@iflogofile{\includegraphics[height=12mm]{\reportlogo}}{}}%
+  \else\ifGR@o@emblem
+    \GR@o@cache{lockup}{\GR@o@lockupbox}%
+    % the watermark reuses the emblem already cached in reportpurple, drawn at 4.5% opacity
+    % (cheaper than drawing the artwork again in a tint colour); none with contrast=high.
+    % It is clipped to the part on the slide (42mm from the right edge, down to the bottom):
+    % with notes=right (pgfpages) the slide is not clipped and the rest would show on the
+    % notes screen.
+    \ifGR@o@watermark
+      \GR@o@cache{watermark}{\begin{tikzpicture}
+        \path[use as bounding box](0,0)rectangle(42mm,-\paperheight+9mm);
+        \clip(0,0)rectangle(42mm,-\paperheight+9mm);
+        \begin{scope}[opacity=.045]
+        \node[anchor=north west,inner sep=\z@,outer sep=\z@]at(0,0){\reportemblem{70mm}};
+        \end{scope}\end{tikzpicture}}%
+    \fi
+  \fi\fi}
+\newdimen\GR@o@lockupht
+\def\GR@o@lockupname{\ifdefined\reportname
+  \GR@o@ifopt{lang}{en}{\reportname*{34mm}}{\reportname{27mm}}\fi}
+% Department emblem (department=<x>): drawn by the colour layer's \reportdeptemblem (in
+% reportpurple, so the page stays one colour) when it reports one with \ifGRhasdept. The
+% school emblems differ in shape (round seals, a shield, the wide NJU AI wordmark), so the
+% emblem is fitted into a box .86 times the NJU emblem's height and 1.3 times as wide: a
+% little smaller than the NJU emblem, so it reads as the second level of the lockup. A wide
+% wordmark (more than twice as wide as high, i.e. NJU AI) is solid and dark, and at 1.3
+% times the emblem height it outweighed the university's own name; it is capped at 1.0.
+\newif\ifGR@o@dept
+\def\GR@o@checkdept@{\@ifundefined{ifGRhasdept}{\GR@o@depttrue}%
+  {\csname ifGRhasdept\endcsname\GR@o@depttrue\fi}}
+\def\GR@o@checkdept{\GR@o@deptfalse
+  \GR@o@ifopt{department}{none}{}{\ifdefined\reportdeptemblem\GR@o@checkdept@\fi}}
+\def\GR@o@deptht{.86}
+\def\GR@o@deptwd{1.3}
+\def\GR@o@deptwdwide{1.0}
+% \GR@o@deptemblem{<emblem height>}: the department emblem fitted into
+% .86<emblem height> x 1.3<emblem height> (x 1.0<emblem height> for a wide wordmark).
+\def\GR@o@deptemblem#1{%
+  \setbox\@tempboxa\hbox{\reportdeptemblem{20mm}}%
+  \dimen@=\dimexpr\ht\@tempboxa+\dp\@tempboxa\relax
+  \ifdim\dimen@>\z@
+    \ifdim20mm>2\dimen@\let\GR@o@deptwdcap\GR@o@deptwdwide
+    \else\let\GR@o@deptwdcap\GR@o@deptwd\fi
+    \dimen@ii=\GR@o@deptht\dimexpr#1\relax % height limit
+    % width at that height = 20mm * limit / natural height
+    \dimen@=\dimexpr\dimen@ii*\number\dimexpr20mm\relax/\number\dimen@\relax
+    \ifdim\dimen@>\GR@o@deptwdcap\dimexpr#1\relax
+      \dimen@=\GR@o@deptwdcap\dimexpr#1\relax
+    \fi
+    \edef\GR@o@tmp{\the\dimen@}\reportdeptemblem{\GR@o@tmp}%
+  \fi}
+\def\GR@o@divider{\kern3.6mm{\color{\GR@o@dividercolour}\vrule width .5pt height
+  \dimexpr\GR@o@lockupht-1.8mm\relax depth -1.8mm}\kern3.6mm}
+% \GR@o@lockupcentre{<box>}: raise a box so that it is centred on the emblem.
+\def\GR@o@lockupcentre#1{\raise\dimexpr(\GR@o@lockupht-\ht#1-\dp#1)/2+\dp#1\relax\box#1}
+\def\GR@o@lockupbox{%
+  \setbox\z@\hbox{\reportemblem{\GR@o@lockupemblemwd}}%
+  \setbox\tw@\hbox{\GR@o@lockupname}%
+  \GR@o@lockupht=\dimexpr\ht\z@+\dp\z@\relax
+  \GR@o@checkdept
+  \setbox4\hbox{\ifGR@o@dept\GR@o@deptemblem{\GR@o@lockupht}\fi}%
+  \hbox{\lower\dp\z@\box\z@
+    \ifdim\wd\tw@>\z@
+      \GR@o@divider\GR@o@lockupcentre\tw@
+    \fi
+    \ifdim\wd4>\z@
+      \GR@o@divider\GR@o@lockupcentre4%
+    \fi}}
+
+% ---------------------------------------------------------------- page kinds
+% \GR@o@page names what the background draws on the current page: empty (normal frame
+% chrome), cover, section, closing or standout. Reset after every shipout.
+\let\GR@o@page\@empty
+\def\GR@o@kind@cover{cover}
+\def\GR@o@kind@section{section}
+\def\GR@o@kind@closing{closing}
+\def\GR@o@kind@standout{standout}
+\newbox\GR@o@boxa
+\newbox\GR@o@boxb
+\def\GR@o@resetpage{\global\let\GR@o@page\@empty\global\let\GR@o@transition\@empty
+  \global\GR@o@rulepos=\GR@o@ruledefault}
+\AddToHook{shipout/after}{\GR@o@resetpage}
+% With pgfpages (notes=right, or a handout layout in the deck) the shipout hooks run only when
+% a physical page is shipped, which can be after the next slide has been typeset. So the state
+% is also reset when a slide starts; the previous slide's page has been built by then.
+\AddToHook{env/beamer@framepauses/begin}{\GR@o@resetpage}
+% True while pgfpages collects logical pages into physical ones.
+\def\GR@o@ifpgfpages{\ifdefined\pgf@logicalpages
+  \ifnum\pgf@logicalpages>\z@\expandafter\expandafter\expandafter\@firstoftwo
+  \else\expandafter\expandafter\expandafter\@secondoftwo\fi
+  \else\expandafter\@secondoftwo\fi}
+
+% \GR@o@put{<x>}{<y>}{<material>}: place material with its top-left corner at (x, y) from the
+% top-left page corner. Used inside the background template (a \vbox to \paperheight) and in
+% the shipout/foreground fallback.
+\def\GR@o@put#1#2#3{\vbox to\z@{\kern#2\hbox{\kern#1#3}\vss}}
+
+% ---------------------------------------------------------------- structure-page layout
+% A structure page is typeset into \GR@o@boxa, then its position (\GR@o@tx, \GR@o@ty = top
+% left corner) is computed in the frame body by \GR@o@place, and the background template
+% draws it at shipout. Vertically the block is centred on a given line, but never starts
+% above a minimum top (below the lockup) and never ends below 6mm from the bottom edge.
+% If it cannot satisfy both, \ifGR@o@fits is false.
+\newdimen\GR@o@tx
+\newdimen\GR@o@ty
+\newif\ifGR@o@fits
+\def\GR@o@maxbottom{\dimexpr\paperheight-6mm\relax}
+% \GR@o@place{<min top>}{<centre>}
+\def\GR@o@place#1#2{%
+  \dimen@=\dimexpr\ht\GR@o@boxa+\dp\GR@o@boxa\relax
+  \global\GR@o@ty=\dimexpr#2-\dimen@/2\relax
+  \ifdim\dimexpr\GR@o@ty+\dimen@\relax>\GR@o@maxbottom
+    \global\GR@o@ty=\dimexpr\GR@o@maxbottom-\dimen@\relax
+  \fi
+  \global\GR@o@fitstrue
+  \ifdim\GR@o@ty<#1\relax
+    \global\GR@o@ty=#1\relax
+    \ifdim\dimexpr\GR@o@ty+\dimen@\relax>\GR@o@maxbottom\global\GR@o@fitsfalse\fi
+  \fi}
+% Last resort for a block taller than the page allows: scale it down to fit below <top>.
+\def\GR@o@shrink#1{%
+  \PackageWarning{beamerouterthemeGroupReport}{The \GR@o@page\space page is too tall for
+    the slide;\MessageBreak it has been scaled down. Shorten the title or the\MessageBreak
+    other lines on it}%
+  \global\setbox\GR@o@boxa\hbox{\resizebox*{!}{\dimexpr\GR@o@maxbottom-#1\relax}{\box\GR@o@boxa}}%
+  \global\GR@o@ty=#1\relax}
+% How the logo is shown on the page: big (lockup at the top left), small (corner emblem, as
+% on normal frames), or empty (none).
+\let\GR@o@logomode\@empty
+\def\GR@o@logomode@big{big}
+\def\GR@o@logomode@small{small}
+% \GR@o@layout{<centre with lockup>}{<centre without>}: place a cover-like page (cover,
+% closing page): lockup at (x, 9mm) and the block below it with at least 5mm between them;
+% a block too tall for that drops the lockup to the corner emblem and may start at 8mm.
+\def\GR@o@toplimit{8mm}
+\def\GR@o@layout#1#2{%
+  \global\GR@o@tx=\GR@o@x
+  \setbox\GR@o@boxb\hbox{\GR@o@usecached{lockup}}%
+  \ifdim\wd\GR@o@boxb>\z@
+    \global\let\GR@o@logomode\GR@o@logomode@big
+    \GR@o@place{\dimexpr9mm+\ht\GR@o@boxb+\dp\GR@o@boxb+5mm\relax}{#1}%
+    \ifGR@o@fits\else
+      \global\let\GR@o@logomode\GR@o@logomode@small
+      \GR@o@place{\GR@o@toplimit}{#2}%
+    \fi
+  \else
+    \global\let\GR@o@logomode\@empty
+    \GR@o@place{\GR@o@toplimit}{#2}%
+  \fi
+  \ifGR@o@fits\else\GR@o@shrink{\GR@o@toplimit}\fi}
+
+% Drawing: decoration first (background template only), then the text.
+\newif\ifGR@o@textdrawn
+\def\GR@o@drawtext{\GR@o@put{\GR@o@tx}{\GR@o@ty}{\copy\GR@o@boxa}\global\GR@o@textdrawntrue}
+\def\GR@o@drawdeco{%
+  \GR@o@put{\dimexpr\paperwidth-42mm\relax}{9mm}{\GR@o@usecached{watermark}}%
+  \ifx\GR@o@logomode\GR@o@logomode@big
+    \GR@o@put{\GR@o@x}{9mm}{\GR@o@usecached{lockup}}%
+  \else\ifx\GR@o@logomode\GR@o@logomode@small
+    \GR@o@put{3.33mm}{3.56mm}{\GR@o@logo{9mm}}%
+  \fi\fi}
+
+\setbeamertemplate{background}{%
+  \vbox to\paperheight{\offinterlineskip
+    \ifx\GR@o@page\@empty
+      \ifbeamer@plainframe\ifx\beamer@frametitle\@empty\else\GR@o@chrome\fi
+      \else\GR@o@chrome\fi
+    \else\ifx\GR@o@page\GR@o@kind@standout
+      \GR@o@put\z@\z@{{\color{reportpurple}\vrule width\paperwidth height\paperheight depth\z@}}%
+    \else
+      \GR@o@drawdeco
+      \GR@o@drawtext
+    \fi\fi
+    \vfil}}
+% Fallback when the deck replaced the background template: draw the structure-page text on
+% top of the page (shipout/foreground puts (0,0) at the top-left page corner).
+% Not under pgfpages: there the hook sees a physical page and the state of a later slide.
+\AddToHook{shipout/foreground}{%
+  \GR@o@ifpgfpages{}{%
+    \ifGR@o@textdrawn\else
+      \ifx\GR@o@page\@empty\else\ifx\GR@o@page\GR@o@kind@standout\else
+        \put(0,0){\GR@o@drawtext}%
+      \fi\fi
+    \fi}%
+  \global\GR@o@textdrawnfalse}
+
+% Normal frame: emblem and rule (and the progress bar).
+\def\GR@o@chrome{%
+  \ifx\beamer@frametitle\@empty\GR@o@rulepos=\GR@o@ruledefault\fi
+  \GR@o@put{3.33mm}{3.56mm}{\GR@o@logo{9mm}}%
+  \GR@o@put{\GR@o@x}{\dimexpr\GR@o@rulepos-\GR@o@rulehalf\relax}{{\color{reportpurple}%
+    \vrule width\dimexpr\paperwidth-\GR@o@x-4mm\relax height\GR@o@rulethick depth\z@}}%
+  \GR@o@progress}
+% progress=bar: .6pt bar, 1pt below the rule, same length as the rule. The filled part is
+% n / N of it (N = \inserttotalframenumber, which leaves out the appendix; on the first run
+% N is not known yet and the bar is clamped to full length). Only on normal frames of the
+% main part: not on [plain] frames (even with a title), not in the appendix.
+% N is raised to at least n before multiplying: on the first run N is 1, and the bar length
+% (~400pt) times a frame number above 40 would overflow \maxdimen.
+\let\GR@o@progress\relax
+\GR@o@ifopt{progress}{bar}{%
+  \def\GR@o@progress{%
+    \ifbeamer@plainframe\else\ifGR@o@appendix\else
+      \dimen@=\dimexpr\paperwidth-\GR@o@x-4mm\relax
+      \count@=\inserttotalframenumber\relax
+      \ifnum\count@<\@ne\count@=\@ne\fi
+      \ifnum\count@<\c@framenumber\count@=\c@framenumber\fi
+      \dimen@ii=\dimexpr\dimen@*\c@framenumber/\count@\relax
+      \ifdim\dimen@ii>\dimen@\dimen@ii=\dimen@\fi
+      \ifdim\dimen@ii<\z@\dimen@ii=\z@\fi
+      % the lengths are passed on as values: \color with the mixed track colour changed
+      % \dimen@ (xcolor's mixing uses the scratch registers), and the track was not drawn
+      \edef\GR@o@tmp{{\the\dimen@}{\the\dimen@ii}}%
+      \expandafter\GR@o@progressbar\GR@o@tmp
+    \fi\fi}%
+  % \GR@o@progressbar{<track length>}{<filled length>}
+  \def\GR@o@progressbar#1#2{%
+    \GR@o@put{\GR@o@x}{\dimexpr\GR@o@rulepos+\GR@o@rulehalf+1pt\relax}{%
+      {\color{\GR@o@trackcolour}\vrule width#1 height.6pt depth\z@}}%
+    \GR@o@put{\GR@o@x}{\dimexpr\GR@o@rulepos+\GR@o@rulehalf+1pt\relax}{%
+      {\color{reportpurple}\vrule width#2 height.6pt depth\z@}}}%
+}{}
+
+% ---------------------------------------------------------------- frame title
+% The title (and subtitle) are set in a \vtop as wide as the text area minus the 2.1mm
+% indent. For a one-line title without subtitle the vertical material is the same as in v1
+% (2.6mm, one title line, 3.8mm), so existing decks keep their layout.
+\setbeamertemplate{frametitle}{%
+  \usebeamerfont{frametitle}%
+  \setbox\GR@o@titlebox\vtop{\color@begingroup
+    \hsize\dimexpr\textwidth-\GR@o@x+\beamer@leftmargin\relax
+    \linewidth\hsize
+    \parindent\z@\parskip\z@\leftskip\z@\rightskip\z@ plus 1fil\parfillskip\z@ plus 1fil
+    \leavevmode\usebeamercolor[fg]{frametitle}\strut\insertframetitle\strut\par
+    \ifx\insertframesubtitle\@empty\else
+      {\usebeamerfont{framesubtitle}\mdseries\upshape\GR@size@framesubtitle\selectfont
+       \leavevmode\usebeamercolor[fg]{framesubtitle}\strut\insertframesubtitle\strut\par}%
+    \fi\color@endgroup}%
+  \global\GR@o@rulepos=\dimexpr\GR@o@ruledefault+\dp\GR@o@titlebox-\dp\strutbox\relax
+  \vspace*{2.6mm}%
+  \moveright\dimexpr\GR@o@x-\beamer@leftmargin\relax\box\GR@o@titlebox
+  \vspace*{3.8mm}}
+% [allowframebreaks]: the first page keeps the plain title, later pages add II, III, ...
+% (beamer's default puts "I" on the first page even when the frame needs only one page).
+\setbeamertemplate{frametitle continuation}[from second][\insertcontinuationcountroman]
+
+% ---------------------------------------------------------------- footline
+% footline=number: n / N at the bottom right; info: short author · short title at the left
+% as well (cut off with "..." where it would come closer than 5mm to the right-hand part;
+% set \title[short]{...} for a long title); none: nothing.
+% Appendix frames are not counted in N (appendixnumberbeamer) and are numbered A1, A2, ...
+% \transition{text} shows "-> text" left of the page number on the current frame only.
+\let\GR@o@transition\@empty
+\AtBeginDocument{\providecommand\transition[1]{\gdef\GR@o@transition{#1}}}
+\newif\ifGR@o@appendix
+\g@addto@macro\appendix{\global\GR@o@appendixtrue}
+\def\GR@o@pagenumber{%
+  {\usebeamercolor[fg]{footline}\GR@size@pagenumber\selectfont
+   \ifGR@o@appendix A\insertframenumber
+   \else\insertframenumber\,/\,\inserttotalframenumber\fi}}
+\def\GR@o@transitiontext{%
+  \ifx\GR@o@transition\@empty\else
+    {\color{reportpurple}\GR@size@transition\selectfont\ensuremath{\rightarrow}\ \GR@o@transition}\hskip5mm
+  \fi}
+% Manual line breaks (\\, \\*, \\[skip]) in the title or author become one space.
+\def\GR@o@breakspace{\@ifstar\GR@o@breakspace@\GR@o@breakspace@}
+\def\GR@o@breakspace@{\@ifnextchar[\GR@o@breakspace@@{\ }}
+\def\GR@o@breakspace@@[#1]{\ \ignorespaces}
+\def\GR@o@infotext{%
+  \let\\\GR@o@breakspace\let\thanks\@gobble
+  \def\inst{\beamer@instother}\def\and{\beamer@andother}%
+  \beamer@shortauthor
+  \ifx\beamer@shortauthor\@empty\else\ifx\beamer@shorttitle\@empty\else
+    \ \ensuremath{\cdot}\ \fi\fi
+  \beamer@shorttitle}
+% \GR@o@footinfo{<width>}: the info text, cut to <width> (nothing if <width> is too small).
+\def\GR@o@footinfo#1{%
+  \ifdim#1<12mm\else
+    {\usebeamercolor[fg]{footline}\GR@size@footline\selectfont
+     \truncate{#1}{\GR@o@infotext}}%
+  \fi}
+% Fixed height so the text area does not depend on the footline content: 6.5pt, enough for
+% the page number and to keep a footnote clear of the 9pt transition text.
+\def\GR@o@footbox#1{%
+  \setbox\z@\hbox to\paperwidth{#1}\ht\z@=6.5pt\dp\z@=\z@\box\z@\vskip2.2mm}
+\def\GR@o@rightpart{\GR@o@transitiontext\GR@o@pagenumber}
+\newdimen\GR@o@infowd
+\newbox\GR@o@rightbox
+\GR@o@ifopt{footline}{none}{%
+  \setbeamertemplate{footline}{}%
+}{\GR@o@ifopt{footline}{info}{%
+  % truncate (public domain) cuts the info text to the free width
+  \RequirePackage{truncate}%
+  % the info text starts at the body text's left edge (where footnotes start)
+  \setbeamertemplate{footline}{%
+    \setbox\GR@o@rightbox\hbox{\GR@o@rightpart}%
+    \GR@o@infowd=\dimexpr\paperwidth-\beamer@leftmargin-6mm-\wd\GR@o@rightbox-5mm\relax
+    \GR@o@footbox{\hskip\beamer@leftmargin\GR@o@footinfo\GR@o@infowd\hfil
+      \box\GR@o@rightbox\hskip6mm}}%
+}{%
+  \setbeamertemplate{footline}{\GR@o@footbox{\hfil\GR@o@rightpart\hskip6mm}}%
+}}
+
+% ---------------------------------------------------------------- cover
+% \begin{frame}[plain]\titlepage\end{frame}: lockup at the top left, title block left-aligned
+% around y = 56mm (title, subtitle, short rule, author, institute, date), light emblem
+% watermark cropped by the right edge. A long title block moves down to keep clear of the
+% lockup; one too tall for that gets the small corner emblem instead of the lockup.
+\def\GR@o@shortrule{{\color{reportpurple}\vrule width 22mm height 1pt depth\z@}}
+\setbeamertemplate{title page}{%
+  \GR@o@prepareassets
+  \global\setbox\GR@o@boxa\vbox{%
+    \hsize 106mm\linewidth\hsize
+    \parindent\z@\parskip\z@\leftskip\z@\rightskip\z@ plus 1fil\parfillskip\z@ plus 1fil
+    {\usebeamerfont{title}\GR@size@title\selectfont\bfseries\usebeamercolor[fg]{title}%
+     \inserttitle\par}%
+    \ifx\insertsubtitle\@empty\else
+      \vskip 2.2mm
+      {\usebeamerfont{subtitle}\mdseries\GR@size@subtitle\selectfont\usebeamercolor[fg]{subtitle}%
+       \insertsubtitle\par}%
+    \fi
+    \vskip 5mm\GR@o@shortrule\par\vskip 4.6mm
+    {\GR@size@author\selectfont\color{reportink}\insertauthor\par}%
+    \ifx\insertinstitute\@empty\else
+      \vskip 1.4mm{\GR@size@detail\selectfont\color{reportmuted}\insertinstitute\par}%
+    \fi
+    \ifx\insertdate\@empty\else
+      \vskip .8mm{\GR@size@detail\selectfont\color{reportmuted}\insertdate\par}%
+    \fi}%
+  \gdef\GR@o@page{cover}%
+  \GR@o@layout{56mm}{47mm}}
+
+% ---------------------------------------------------------------- section page
+% Section number (two digits, light purple), section title and short rule, same left edge
+% and watermark as the cover. sectionpage=true inserts it at every \section.
+% The number is the one shown in the table of contents (starred sections do not count).
+\def\GR@o@twodigits#1{\ifnum#1<10 0\fi\number#1}
+\newif\ifGR@o@nonumber
+\setbeamertemplate{section page}{%
+  \GR@o@prepareassets
+  \global\setbox\GR@o@boxa\vbox{%
+    \hsize 112mm\linewidth\hsize
+    \parindent\z@\parskip\z@\leftskip\z@\rightskip\z@ plus 1fil\parfillskip\z@ plus 1fil
+    \ifGR@o@nonumber\else\ifnum\beamer@tocsectionnumber>\z@
+      {\GR@size@sectionnumber\selectfont\bfseries\color{\GR@o@numbercolour}%
+       \GR@o@twodigits{\beamer@tocsectionnumber}\par}%
+      \vskip 2.4mm
+    \fi\fi
+    {\GR@size@sectiontitle\selectfont\bfseries\color{reportpurple}\insertsection\par}%
+    \vskip 4.6mm\GR@o@shortrule\par}%
+  \gdef\GR@o@page{section}%
+  % the corner emblem is left of the text column, so the block may start at the top limit
+  \global\let\GR@o@logomode\GR@o@logomode@small
+  \global\GR@o@tx=\GR@o@x
+  \GR@o@place{\GR@o@toplimit}{46mm}%
+  \ifGR@o@fits\else\GR@o@shrink{\GR@o@toplimit}\fi}
+\GR@o@ifopt{sectionpage}{true}{%
+  \AtBeginSection[{\frame[plain]{\GR@o@nonumbertrue\sectionpage}}]{\frame[plain]{\sectionpage}}}{}
+
+% ---------------------------------------------------------------- closing page
+% \closingframe[main][sub]: a whole plain frame, not counted in N. Same composition as the
+% cover: lockup at the top left, main text, short rule and subline flush left on x = 15.1mm,
+% watermark at the right edge.
+\GR@o@ifopt{lang}{en}{%
+  \def\GR@o@closingmain{Thank you}\def\GR@o@closingsub{Questions and discussion}%
+}{%
+  \def\GR@o@closingmain{谢谢}\def\GR@o@closingsub{敬请批评指正}%
+}
+\NewDocumentCommand\closingframe{O{\GR@o@closingmain} O{\GR@o@closingsub}}{%
+  \frame[plain,noframenumbering]{\GR@o@closing{#1}{#2}}}
+\def\GR@o@closing#1#2{%
+  \GR@o@prepareassets
+  \global\setbox\GR@o@boxa\vbox{%
+    \hsize 100mm\linewidth\hsize
+    \parindent\z@\parskip\z@\leftskip\z@\rightskip\z@ plus 1fil\parfillskip\z@ plus 1fil
+    {\GR@size@closing\selectfont\bfseries\color{reportpurple}#1\par}%
+    \vskip 5mm\GR@o@shortrule\par
+    \if\relax\detokenize{#2}\relax\else
+      \vskip 4.6mm{\GR@size@closingsub\selectfont\color{reportmuted}#2\par}%
+    \fi}%
+  \gdef\GR@o@page{closing}%
+  \GR@o@layout{56mm}{47mm}}
+
+% ---------------------------------------------------------------- standout frames
+% \begin{frame}[standout] ... \end{frame}: full-bleed reportpurple, large white centred text,
+% no emblem, rule or footline, not counted in N. A frame title (and subtitle) is shown as a
+% small light line above the message, and the whole group is centred on the page.
+% Frame options are processed outside any group, so the key itself sets no colours: it
+% installs a frame template (which beamer resets for every frame) that is recognised when
+% the frame body starts. The body hook runs before beamer reads the frame title, so a local
+% \frametitle/\framesubtitle there typesets the title into the body.
+\def\GR@o@standouttemplate{\beamer@frametemplate@plain\relax}
+\define@key{beamerframe}{standout}[true]{%
+  \beamer@plainframetrue
+  \beamer@noframenumberingtrue
+  \let\beamer@frametemplate\GR@o@standouttemplate
+  \beamer@frametopskip=\z@ plus 1fill\relax
+  \beamer@framebottomskip=\z@ plus 1fill\relax}
+\AddToHook{env/beamer@framepauses/begin}{%
+  \ifx\beamer@frametemplate\GR@o@standouttemplate\GR@o@standoutbody\fi}
+\NewDocumentCommand\GR@o@standouttitle{d<> o +m}{%
+  \if\relax\detokenize{#3}\relax\else
+    {\GR@size@subtitle\selectfont\mdseries\color{\GR@o@standouttitlecolour}#3\par}\vskip 4mm
+  \fi}
+% The title (not the subtitle) is also kept as beamer's short frame title, for the notes page.
+\NewDocumentCommand\GR@o@standoutframetitle{d<> o +m}{%
+  \IfValueTF{#2}{\gdef\beamer@shortframetitle{#2}}{\gdef\beamer@shortframetitle{#3}}%
+  \GR@o@standouttitle{#3}}
+% The text is centred on the page, not on the (asymmetric) text area.
+\def\GR@o@standoutbody{%
+  \gdef\GR@o@page{standout}%
+  \setbeamercolor{normal text}{fg=white}%
+  \setbeamercolor{alerted text}{fg=white}%
+  \setbeamercolor{structure}{fg=white}%
+  \let\frametitle\GR@o@standoutframetitle
+  \let\framesubtitle\GR@o@standouttitle
+  \leftskip\z@ plus 1fil
+  \rightskip\dimexpr\beamer@leftmargin-\beamer@rightmargin\relax plus 1fil
+  \parfillskip\z@\parindent\z@
+  \color{white}\GR@size@standout\selectfont\bfseries}
+
+% ---------------------------------------------------------------- notes
+% notes=show: a notes page after each frame that has \note{...}; notes=right: notes on a
+% second screen to the right of the slide (pgfpages, one double-width PDF page per slide,
+% for presenter tools such as pdfpc). The notes page: frame number and title in the
+% caption size on the 15.1mm axis, a hairline, then the notes in the lead size, ink on white.
+% A frame with neither a number nor a title (an untitled standout frame, the closing page)
+% has no header line and no hairline: the notes start at the top.
+% No slide thumbnail: beamer's \insertslideintonotes copies only the frame text, not the
+% emblem, rule or the structure pages (drawn by the background template), so it would show
+% an empty cover and a slide without its chrome.
+\GR@o@ifopt{notes}{show}{\setbeameroption{show notes}}{}
+\GR@o@ifopt{notes}{right}{%
+  \setbeameroption{show notes on second screen=right}%
+  % With XeLaTeX, beamer's notes page leaves a colour push open (its \color{black} sits in
+  % a group that ends only after \clearpage); pgfpages then carries it into the next
+  % double page and the body text of every later slide comes out white. The notes page
+  % template below sets its own colours inside its box, so that \color{black} is dropped.
+  \expandafter\patchcmd\csname\string\beamer@outsideframenote\endcsname
+    {\color{black}}{}{}{\PackageWarningNoLine{beamerouterthemeGroupReport}{Could not patch
+      beamer's notes page for notes=right;\MessageBreak with XeLaTeX the slide text after the
+      first notes page may be lost}}%
+}{}
+\newif\ifGR@o@noteheader % (defined before the template: beamer reads it inside a conditional)
+\def\GR@o@noteindent{5.1mm}% beamer sets 1cm margins on notes pages; 1cm + 5.1mm = 15.1mm
+\setbeamertemplate{note page}{%
+  \setbeamercolor{item}{fg=reportpurple}%
+  \setbeamertemplate{itemize item}{\scriptsize\raisebox{.2ex}{\textbullet}}%
+  \setbeamertemplate{itemize subitem}{\tiny\raisebox{.25ex}{\textbullet}}%
+  \setbeamertemplate{enumerate item}{{\usebeamercolor[fg]{item}\bfseries\insertenumlabel.}}%
+  \vskip 4.6mm
+  \moveright\GR@o@noteindent\vbox{%
+    \hsize\dimexpr\textwidth-\GR@o@noteindent\relax\linewidth\hsize\textwidth\hsize
+    \parindent\z@\parskip\z@
+    % header: no number for frames that are not counted (standout, closing page), since it
+    % would repeat the previous frame's number; no header at all without number and title
+    \setbox\z@\hbox{\GR@size@caption\selectfont\insertshortframetitle}%
+    \GR@o@noteheadertrue
+    \ifbeamer@noframenumbering\ifdim\wd\z@=\z@\GR@o@noteheaderfalse\fi\fi
+    \ifGR@o@noteheader
+      {\raggedright\GR@size@caption\selectfont
+       \leavevmode
+       \ifbeamer@noframenumbering\else
+         {\color{reportpurple}\bfseries\ifGR@o@appendix A\fi\insertframenumber}\hskip 2.4mm
+       \fi
+       {\color{reportmuted}\insertshortframetitle}\strut\par}%
+      \vskip 2.4mm{\color{reportrulelight}\hrule height .4pt}\vskip 3.8mm
+    \fi
+    {\raggedright\GR@size@lead\selectfont\color{reportink}\insertnote\par}}}
+\mode<all>

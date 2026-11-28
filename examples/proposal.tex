@@ -1,0 +1,208 @@
+% !TeX program = xelatex
+% proposal.tex：硕士学位论文开题报告示例。课题是虚构的（仓库级缺陷修复的代码智能体），
+% 按开题报告的常见顺序组织：研究背景、研究现状、研究内容、研究方法、计划进度、预期成果。
+%
+% 演示的主题功能：
+%   department=software  封面和结束页在“校徽 | 南京大学”之后加软件学院院徽
+%   \tableofcontents     六个部分的目录页（\section 只用于目录和 PDF 书签，不插章节页）
+%   biblatex（gb7714-2015） \slidecite 在页底列出本页文献，表格里用 \parencite 写 [n]，
+%                        \printslidebibliography 生成参考文献页
+%   \figsource[文献键]{} 图下的来源行“来源：作者 年份”
+%   TikZ：用主题颜色画的甘特图（计划进度），report fixed / report edit / report flow 技术路线图
+%   \closingframe 结束页
+%
+% 计划和目标都是示例；引用的文献是真实论文，见 refs.bib。图片用 mwe 宏包的占位图。
+% 同一课题的中期检查见 midterm.tex。
+%
+% 编译（latexmk 会自动运行 biber 处理 refs.bib）：
+%   在仓库根目录：     make examples            输出 build/examples/proposal.pdf
+%   在 examples/ 目录：TEXINPUTS=..: latexmk -xelatex proposal.tex
+% 复制到别处单独使用时，把本文件、refs.bib 和五个 beamer*GroupReport.sty 放在同一目录
+% （Overleaf 上也是如此，编译器选 XeLaTeX）。
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[department=software]{GroupReport}
+\usepackage[style=gb7714-2015,backend=biber]{biblatex}
+\addbibresource{refs.bib}
+\usetikzlibrary{positioning,shapes.geometric}
+
+\title{仓库级缺陷修复的代码智能体研究}
+\subtitle{硕士学位论文开题报告}
+\author[王五]{报告人：王五 \and 指导教师：赵六\ 副教授}% \and 在封面上是空白，在 PDF 作者信息里是逗号
+\institute{南京大学\ 软件学院\quad 软件工程专业}
+\date{2026 年 12 月}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+% ================================================================ 研究背景
+\section{研究背景}
+
+\begin{frame}{Background}
+  \point{1}{现状：函数级代码生成已经可用}{给定文档字符串，代码大模型能写出单个函数，并用单元测试检验。}
+  \vspace{3mm}
+
+  \point{2}{问题：真实的缺陷修复发生在整个仓库}{先要在成百上千个文件中定位相关代码，\\
+    理解跨文件的调用关系，再修改并通过测试。}
+  \vspace{3mm}
+
+  \point{3}{意义：仓库级修复是代码智能体走进日常开发的关键一步}{SWE-bench 用真实 GitHub issue 和对应测试评测这一能力。}
+  \slidecite{chen2021codex,jimenez2024swebench}
+  % 来源：Chen et al. 2021（HumanEval 的评测方式）；Jimenez et al., ICLR 2024（SWE-bench 的构建）。
+\end{frame}
+
+% 图来自别人的论文时，用 \figsource[文献键]{} 在图下标出处。
+\begin{frame}{Challenges}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \centering
+      \includegraphics[width=.92\linewidth]{example-image-b}
+      \figsource[jimenez2024swebench]{}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \key{定位难}
+      \detail{issue 用自然语言描述现象，\\不直接指出要改哪个文件。}
+      \vspace{2.6mm}
+
+      \key{上下文长}
+      \detail{相关代码分散在多个文件中，\\整个仓库远超模型的上下文长度。}
+      \vspace{2.6mm}
+
+      \key{验证贵}
+      \detail{补丁是否正确要运行测试才知道，\\每次运行都要搭建仓库的环境。}
+    \end{column}
+  \end{columns}
+  % 左图为占位图：换成 SWE-bench 论文中说明任务形式的示意图（issue + 仓库 → 补丁 → 测试）。
+\end{frame}
+
+% ================================================================ 研究现状
+\section{研究现状}
+
+\begin{frame}{Related Work}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}L{25mm}L{23mm}YY@{}}
+    \toprule
+    \key{方向} & \key{代表工作} & \key{做法} & \key{用于仓库级修复时}\\
+    \midrule
+    函数级代码生成 & Codex \parencite{chen2021codex} & 由文档字符串生成函数 & 不涉及跨文件的上下文\\
+    检索增强生成 & RAG \parencite{lewis2020rag} & 检索文本片段拼入输入 & 只看语义，不看代码结构\\
+    推理与行动 & ReAct \parencite{yao2023react} & 推理与工具调用交替 & 逐个打开文件，探索步数多\\
+    仓库级评测 & SWE-bench \parencite{jimenez2024swebench} & 真实 issue + 对应测试 & 本课题的评测基准\\
+    \bottomrule
+  \end{tabularx}}
+  \takeaway{共同的缺口：没有显式利用仓库的结构。}
+  % 来源：各论文的方法一节。“不足”是相对本课题的任务而言，汇报时口头说明。
+\end{frame}
+
+% ================================================================ 研究内容
+\section{研究内容}
+
+\begin{frame}{Research Contents}
+  \point{1}{内容一：结构感知的代码检索}{利用目录树和函数调用图，从 issue 出发检索相关的文件和函数，\\
+    让输入只包含真正需要的代码。}
+  \vspace{3mm}
+
+  \point{2}{内容二：基于测试反馈的迭代修复}{智能体读代码、写补丁、运行测试，\\
+    把失败的测试信息作为下一轮修改的依据。}
+  \vspace{3mm}
+
+  \point{3}{内容三：低成本的补丁验证}{先用静态检查和已有测试筛掉明显错误的补丁，\\
+    再为缺少测试的 issue 生成复现测试。}
+\end{frame}
+
+% ================================================================ 研究方法
+\section{研究方法}
+
+% report edit = 本课题要研究的部分（三项研究内容），report fixed = 已有的输入和输出。
+\begin{frame}{Technical Approach}
+  \centering
+  \begin{tikzpicture}[node distance=13mm]
+    \node[report fixed] (in) {Issue 描述\\+ 代码仓库};
+    \node[report edit, right=of in] (ret) {结构感知检索\\（内容一）};
+    \node[report edit, right=of ret] (fix) {修复智能体\\（内容二）};
+    \node[report edit, right=of fix] (val) {补丁验证\\（内容三）};
+    \node[report fixed, below=8mm of val] (out) {通过验证的补丁};
+    \draw[report flow] (in) -- (ret);
+    \draw[report flow] (ret) -- node[report lab, above] {相关代码} (fix);
+    \draw[report flow] (fix) -- node[report lab, above] {候选补丁} (val);
+    \draw[report flow] (val.south west) ++(2mm,0) to[bend left=35]
+      node[report lab, below] {失败信息} ([xshift=-2mm]fix.south east);
+    \draw[report flow] (val) -- (out);
+  \end{tikzpicture}\par
+  \vspace{4mm}
+  \raggedright
+  \labelrow[5.6em]{内容一}{解析目录树与调用图，按 issue 检索文件和函数，再按相关度排序。}
+  \labelrow[5.6em]{内容二}{智能体可读文件、搜索、编辑、运行测试，失败信息写回上下文。}
+  \labelrow[5.6em]{内容三}{静态检查和已有测试先筛选，缺少测试时生成复现测试。}
+\end{frame}
+
+\begin{frame}{Evaluation Plan}
+  \labelrow[6.2em]{数据集}{SWE-bench Lite：300 个来自真实 Python 仓库的 issue。}
+  \labelrow[6.2em]{指标}{解决率（补丁通过 issue 对应的测试），以及每个 issue 的平均 token 开销。}
+  \labelrow[6.2em]{对比方法}{BM25 检索 + 直接生成补丁；ReAct 式智能体（同一模型）。}
+  \labelrow[6.2em]{消融}{分别去掉结构检索、测试反馈和补丁验证，看各自的贡献。}
+  % SWE-bench Lite 的规模见 SWE-bench 官方发布说明；模型选择在中期检查前确定。
+\end{frame}
+
+% ================================================================ 计划进度
+\section{计划进度}
+
+% 甘特图：x 轴一格一个月（m = 0 是 2026 年 12 月），一行一项任务。
+% 深紫色 = 三项研究内容，浅紫色 = 调研、实验、撰写；品红色菱形 = 里程碑。
+% 改计划时只改 \foreach 里的“行号/任务/起始月/结束月/颜色”和下面的里程碑。
+\begin{frame}{Timeline}
+  \centering
+  \begin{tikzpicture}[x=7.3mm,y=-5.6mm,font=\fontsize{8.8}{10.5}\selectfont]
+    % 月份网格与表头
+    \foreach \m in {0,...,13} \draw[reportrulelight] (\m,-.15) -- (\m,7.2);
+    \draw[reportrule] (1,-1.65) -- (1,-.15);
+    \node[anchor=base east,text=reportmuted,inner xsep=2pt] at (1,-1.4) {2026};
+    \node[anchor=base west,text=reportmuted,inner xsep=2pt] at (1,-1.4) {2027};
+    \foreach \m/\l in {0/12,1/1,2/2,3/3,4/4,5/5,6/6,7/7,8/8,9/9,10/10,11/11,12/12}
+      \node[anchor=base,text=reportmuted] at (\m+.5,-.4) {\l};
+    % 任务条
+    \foreach \i/\name/\s/\e/\c in {
+        0/文献调研与基线复现/0/3/reportpurple!35,
+        1/内容一：结构感知检索/2/6/reportpurple,
+        2/内容二：迭代修复智能体/4/9/reportpurple,
+        3/内容三：补丁验证/7/10/reportpurple,
+        4/全量实验与消融/8/11/reportpurple!35,
+        5/论文与学位论文撰写/9/13/reportpurple!35} {
+      \node[anchor=east,text=reportink] at (-.25,\i+.5) {\name};
+      \fill[\c] (\s,\i+.2) rectangle (\e,\i+.8);
+    }
+    % 里程碑
+    \node[anchor=east,text=reportink] at (-.25,6.5) {里程碑};
+    \foreach \x/\l in {6.5/中期检查,10.5/论文投稿,12.5/论文初稿} {
+      \draw[reportmagenta,densely dotted] (\x,-.15) -- (\x,6.2);
+      \node[diamond,fill=reportmagenta,inner sep=0pt,minimum size=2.4mm] at (\x,6.5) {};
+      \node[anchor=north,text=reportink,inner sep=1pt] at (\x,6.75) {\l};
+    }
+  \end{tikzpicture}\par
+  \raggedright
+  \takeaway{中期检查前完成内容一，并做出内容二的原型。}
+  % 示例计划：2026 年 12 月开题，2027 年 6 月中期检查，10 月投稿，12 月完成学位论文初稿。
+\end{frame}
+
+% ================================================================ 预期成果
+\section{预期成果}
+
+\begin{frame}{Expected Outcomes}
+  \labelrow[6.2em]{学术论文}{以三项研究内容为主体，投稿 1 篇 CCF 推荐的 A 类或 B 类会议论文。}
+  \labelrow[6.2em]{原型系统}{开源的仓库级缺陷修复智能体，支持 Python 仓库。}
+  \labelrow[6.2em]{实验报告}{SWE-bench Lite 上的完整结果、消融实验和失败案例分析。}
+  \labelrow[6.2em]{学位论文}{2027 年 12 月完成初稿。}
+  \takeaway{核心指标：在 SWE-bench Lite 上，以更少的 token 开销超过同一模型的 ReAct 式智能体。}
+\end{frame}
+
+\printslidebibliography
+
+\closingframe[谢谢][请各位老师批评指正]
+
+\end{document}

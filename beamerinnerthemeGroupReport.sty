@@ -1,0 +1,254 @@
+% beamerinnerthemeGroupReport.sty — lists, blocks, theorems, captions, TOC, bibliography,
+% footnotes and code listings for the GroupReport theme. Loaded by beamerthemeGroupReport.sty.
+%
+% One restrained style for every box: a bold coloured title, a lightly tinted body and a thin
+% accent bar on the left (block = reportpurple, alertblock = reportmagenta, exampleblock =
+% reportblue). Bar and tint use the VI colour (tint = accent!7); the title text uses the beamer colour
+% `block title [alerted|example]`, which is the text-safe dark variant (reportmagentadark,
+% reportbluedark: >= 4.5:1 on the tint, the plain VI accents are not). The theorem family and
+% proofs use the same blocks.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerinnerthemeGroupReport}[2026/11/28 v2.0.0 GroupReport inner theme]
+\mode<presentation>
+
+% ---------------------------------------------------------------- guards
+\providecommand\GR@size@caption{\fontsize{8.6}{10.6}}
+\providecommand\GR@size@code{\fontsize{8.4}{10.4}}
+\providecommand\GR@size@detail{\fontsize{9.3}{12.3}}
+\providecommand\GR@size@lead{\fontsize{11.2}{14.8}}
+% (the colour layer defines all of these; same values here in case it is replaced)
+\@ifundefinedcolor{reportmagenta}{\definecolor{reportmagenta}{HTML}{E21956}}{}
+\@ifundefinedcolor{reportblue}{\definecolor{reportblue}{HTML}{3677BC}}{}
+\@ifundefinedcolor{reportmagentadark}{\definecolor{reportmagentadark}{HTML}{C8144C}}{}
+\@ifundefinedcolor{reportbluedark}{\definecolor{reportbluedark}{HTML}{2C64A0}}{}
+\@ifundefinedcolor{reportsurface}{\definecolor{reportsurface}{HTML}{F3F1F3}}{}
+% \GR@i@ifzh{<zh>}{<en>}
+\def\GR@i@en{en}
+\def\GR@i@ifzh{\ifx\GR@opt@lang\GR@i@en\expandafter\@secondoftwo\else\expandafter\@firstoftwo\fi}
+% \GR@i@ifopt{<option>}{<value>}{<true>}{<false>}
+\def\GR@i@ifopt#1#2{\def\GR@i@tmp{#2}\expandafter\ifx\csname GR@opt@#1\endcsname\GR@i@tmp
+  \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+
+% Block shapes: accent bar width and tint (percent of the accent colour). contrast=high: a
+% bar of 2.4pt and a 4% tint (as reporttint in that mode; the colour layer darkens the palette).
+\def\GR@i@barwd{1.2pt}
+\def\GR@i@tint{7}
+\GR@i@ifopt{contrast}{high}{\def\GR@i@barwd{2.4pt}\def\GR@i@tint{4}}{}
+
+% ---------------------------------------------------------------- overlays
+% covered=transparent: material not yet uncovered is shown faintly (18% of its colour mixed
+% into the background), enough to preview what comes without competing with the current
+% step. covered=invisible is beamer's default.
+\GR@i@ifopt{covered}{transparent}{\setbeamercovered{transparent=18}}{}
+
+% ---------------------------------------------------------------- names (lang=zh)
+% beamer takes these names from the translator package; without babel the active language
+% is English, so the Chinese names are installed as the English translations.
+\GR@i@ifzh{%
+  \deftranslation[to=English]{Theorem}{定理}
+  \deftranslation[to=English]{Definition}{定义}
+  \deftranslation[to=English]{Definitions}{定义}
+  \deftranslation[to=English]{Lemma}{引理}
+  \deftranslation[to=English]{Corollary}{推论}
+  \deftranslation[to=English]{Fact}{事实}
+  \deftranslation[to=English]{Example}{例}
+  \deftranslation[to=English]{Examples}{例}
+  \deftranslation[to=English]{Problem}{问题}
+  \deftranslation[to=English]{Solution}{解}
+  \deftranslation[to=English]{Figure}{图}
+  \deftranslation[to=English]{Table}{表}
+  \deftranslation[to=English]{Appendix}{附录}
+  \def\proofname{证明}
+  \def\GR@i@addition#1{（#1）}
+}{%
+  \def\GR@i@addition#1{\ (#1)}
+}
+
+% ---------------------------------------------------------------- lists
+\setbeamertemplate{itemize item}{\scriptsize\raisebox{.2ex}{\textbullet}}
+\setbeamertemplate{itemize subitem}{\tiny\raisebox{.25ex}{\textbullet}}
+\setbeamertemplate{itemize subsubitem}{\tiny\raisebox{.25ex}{\textbullet}}
+\setbeamertemplate{enumerate item}{{\usebeamercolor[fg]{enumerate item}\bfseries\insertenumlabel.}}
+\setbeamertemplate{enumerate subitem}{%
+  {\usebeamercolor[fg]{enumerate subitem}\bfseries\insertenumlabel.\insertsubenumlabel}}
+\setbeamertemplate{enumerate subsubitem}{%
+  {\usebeamercolor[fg]{enumerate subsubitem}\bfseries\insertenumlabel.\insertsubenumlabel.\insertsubsubenumlabel}}
+% Description labels: purple bold, flush left in a 4em column (wider labels push the text).
+\setbeamertemplate{description item}{%
+  {\usebeamercolor[fg]{description item}\bfseries\insertdescriptionitem}\hfill}
+\setbeamersize{description width=4em}
+
+% ---------------------------------------------------------------- blocks
+\setbeamercolor{block title}{fg=reportpurple,bg=}
+\setbeamercolor{block title alerted}{fg=reportmagentadark,bg=}
+\setbeamercolor{block title example}{fg=reportbluedark,bg=}
+\setbeamercolor{block body}{fg=reportink,bg=}
+\setbeamercolor{block body alerted}{fg=reportink,bg=}
+\setbeamercolor{block body example}{fg=reportink,bg=}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+
+\newbox\GR@i@blockbox
+\colorlet{GR@i@accent}{reportpurple}
+\colorlet{GR@i@title}{reportpurple}
+% \GR@i@blockbegin{<accent colour>}{<title beamer colour>}{<body beamer colour>}: collect the
+% block in a box ...
+\def\GR@i@blockbegin#1#2#3{%
+  \par\vskip\medskipamount
+  \colorlet{GR@i@accent}{#1}%
+  \usebeamercolor{#2}\colorlet{GR@i@title}{fg}%
+  \setbox\GR@i@blockbox\vbox\bgroup\color@begingroup
+    \hsize\dimexpr\linewidth-\GR@i@barwd-6.2mm\relax\linewidth\hsize\textwidth\hsize\columnwidth\hsize
+    % fresh paragraph state: no list indent, centring or \everypar from the surroundings
+    \@parboxrestore\raggedright\parindent\z@\parskip\z@
+    \ifx\insertblocktitle\@empty\else
+      {\usebeamerfont*{block title}\color{GR@i@title}\strut\insertblocktitle\strut\par}%
+      \kern .4mm
+    \fi
+    \usebeamerfont{block body}\usebeamercolor[fg]{#3}\strut\ignorespaces}
+% ... and draw it: accent bar, tinted background, padding 1.7mm / 3.1mm.
+\def\GR@i@blockend{%
+    \ifhmode\unskip\strut\fi\par
+  \color@endgroup\egroup
+  {\fboxsep\z@\noindent\hbox{%
+    {\color{GR@i@accent}\vrule width \GR@i@barwd}%
+    \colorbox{GR@i@accent!\GR@i@tint}{\vbox{\kern1.7mm\hbox{\kern3.1mm\box\GR@i@blockbox\kern3.1mm}\kern1.7mm}}}\par}%
+  \vskip\smallskipamount}
+\setbeamertemplate{block begin}{\GR@i@blockbegin{reportpurple}{block title}{block body}}
+\setbeamertemplate{block end}{\GR@i@blockend}
+\setbeamertemplate{block alerted begin}{\GR@i@blockbegin{reportmagenta}{block title alerted}{block body alerted}}
+\setbeamertemplate{block alerted end}{\GR@i@blockend}
+\setbeamertemplate{block example begin}{\GR@i@blockbegin{reportblue}{block title example}{block body example}}
+\setbeamertemplate{block example end}{\GR@i@blockend}
+
+% ---------------------------------------------------------------- theorems and proofs
+% Upright body (no slanted CJK), name and optional addition as the block title.
+\setbeamertemplate{theorem begin}{%
+  \normalfont
+  \begin{\inserttheoremblockenv}{\inserttheoremname
+    \ifx\inserttheoremaddition\@empty\else\GR@i@addition{\inserttheoremaddition}\fi}}
+\setbeamertemplate{theorem end}{\end{\inserttheoremblockenv}}
+% No trailing period after the proof name; QED box at the end of the last line.
+\setbeamertemplate{proof begin}{\begin{block}{{\let\@addpunct\@gobble\insertproofname}}}
+\setbeamertemplate{proof end}{\end{block}}
+\setbeamertemplate{qed symbol}{{\color{reportpurple}\openbox}}
+
+% ---------------------------------------------------------------- captions
+% "图 1  text" / "Figure 1  text": purple bold label, caption size; centred when it fits on
+% one line, ragged right otherwise.
+\setbeamercolor{caption name}{fg=reportpurple}
+\setbeamercolor{caption}{fg=reportink}
+\setbeamerfont{caption}{size=\GR@size@caption}
+\setbeamerfont{caption name}{series=\bfseries}
+\def\GR@i@captionlabel{{\usebeamercolor[fg]{caption name}\usebeamerfont*{caption name}%
+  \insertcaptionname~\insertcaptionnumber}\quad}
+\setbeamertemplate{caption}{%
+  \sbox\z@{\GR@i@captionlabel\insertcaption}%
+  \ifdim\wd\z@>\linewidth
+    \raggedright\GR@i@captionlabel\insertcaption\par
+  \else
+    \hbox to\linewidth{\hfil\box\z@\hfil}%
+  \fi}
+
+% ---------------------------------------------------------------- table of contents
+% Sections with a numbered disc (as \point and \numdisc), subsections muted and indented.
+% A wrapped section title continues under its first line, not under the disc.
+\setbeamerfont{section in toc}{size=\GR@size@lead}
+\setbeamercolor{section in toc}{fg=reportink}
+\setbeamerfont{subsection in toc}{size=\GR@size@detail}
+\setbeamercolor{subsection in toc}{fg=reportmuted}
+\setbeamertemplate{section in toc}{%
+  \leavevmode\leftskip7.2mm\hskip-7.2mm\makebox[7.2mm][l]{\numdisc{\inserttocsectionnumber}}%
+  \inserttocsection\par}
+\setbeamertemplate{subsection in toc}{%
+  \leavevmode\leftskip=7.2mm\inserttocsubsection\par}
+\setbeamertemplate{subsubsection in toc}{%
+  \leavevmode\leftskip=10.8mm\usebeamerfont{subsection in toc}\inserttocsubsubsection\par}
+
+% ---------------------------------------------------------------- bibliography
+% [n] labels in purple, entries at detail size, no book icon.
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+\setbeamercolor{bibliography item}{fg=reportpurple}
+\setbeamercolor{bibliography entry author}{fg=reportink}
+\setbeamercolor{bibliography entry title}{fg=reportink}
+\setbeamercolor{bibliography entry location}{fg=reportmuted}
+\setbeamercolor{bibliography entry note}{fg=reportmuted}
+\AddToHook{env/thebibliography/begin}{\GR@size@detail\selectfont}
+
+% biblatex (any style, loaded by the deck after the theme): the same look. beamer itself
+% switches biblatex entries to the beamer colours `bibliography entry author', `... title'
+% and `... note' around the style's title macro, so author and title come out in ink and
+% everything after the title (venue, year, pages, DOI) in reportmuted; labels ([1] in
+% numeric styles) take `bibliography item' = reportpurple, with no icon. Entries are set in
+% the detail size with a little space between them.
+% For \slidecite and \figsource[key] (beamerthemeGroupReport.sty) two citation commands are
+% defined here:
+%   \GR@i@stripcite{keys}   [1] Hu et al., Title, Venue 2025; ...   (label only in numeric styles;
+%                           the entry's shorttitle, if any, instead of the title)
+%   \GR@i@sourcecite{keys}  shorthand if the entry has one, else Hu et al. 2025
+% Both name at most one author before "et al." (two authors are both named).
+% URLs, DOIs and eprint ids in the bibliography are set in the body face (biblatex's default
+% \UrlFont is the mono face, a third typeface in the entry that also takes more width).
+\providecommand\insertbiblabel{}% authoryear: beamer measures the item template in \bibsetup
+\let\GR@ifbiblatex\@secondoftwo
+\def\GR@i@labelcolour{reportpurple}% label colour in \GR@i@stripcite (white on standout frames)
+\def\GR@i@biblatexsetup{%
+  \global\let\GR@ifbiblatex\@firstoftwo
+  \renewcommand*\bibfont{\GR@size@detail\selectfont}%
+  \AtBeginBibliography{\urlstyle{same}}%
+  \setlength\bibitemsep{.45\baselineskip}%
+  \DeclareFieldFormat{GR@label}{\textcolor{\GR@i@labelcolour}{\mkbibbrackets{##1}}}%
+  \def\GR@i@citenames{\ifnameundef{labelname}{}{%
+    \ifnumgreater{\value{labelname}}{2}%
+      {\printnames[labelname][1-1]{labelname}}{\printnames{labelname}}}}%
+  \DeclareCiteCommand{\GR@i@stripcite}{}{%
+    \iffieldundef{labelnumber}{}%
+      {\printtext[GR@label]{\printfield[noformat]{labelnumber}}\setunit{\addspace}}%
+    \GR@i@citenames\setunit{\addcomma\space}%
+    \iffieldundef{shorttitle}{\printfield[noformat]{title}}{\printfield[noformat]{shorttitle}}%
+    \setunit{\addcomma\space}%
+    \iffieldundef{journaltitle}%
+      {\iffieldundef{booktitle}%
+        {\iffieldundef{eprinttype}{}{\printfield[noformat]{eprinttype}}}%
+        {\printfield[noformat]{booktitle}}}%
+      {\printfield[noformat]{journaltitle}}%
+    \setunit{\addspace}\printfield{year}}%
+    {\addsemicolon\hskip .8em plus .2em\relax}{}%
+  \DeclareCiteCommand{\GR@i@sourcecite}{}{%
+    \iffieldundef{shorthand}%
+      {\GR@i@citenames\setunit{\addspace}\printfield{year}}%
+      {\printfield[noformat]{shorthand}}}%
+    {\addsemicolon\space}{}}
+\@ifpackageloaded{biblatex}{\GR@i@biblatexsetup}%
+  {\AddToHook{package/biblatex/after}{\GR@i@biblatexsetup}}
+
+% ---------------------------------------------------------------- footnotes
+\setbeamerfont{footnote}{size=\GR@size@caption}
+\setbeamerfont{footnote mark}{size=\GR@size@caption}
+\setbeamercolor{footnote mark}{fg=reportpurple}
+\setbeamertemplate{footnote}{%
+  \parindent\z@\hangindent1.1em\hangafter\@ne\noindent\raggedright
+  \hbox to1.1em{\insertfootnotemark\hfil}\insertfootnotetext\par}
+% The short rule is reportrule; on a [standout] frame (a \slidecite strip on the purple page)
+% it takes the light colour of the standout title.
+\renewcommand\footnoterule{\kern-3pt{\GR@i@footrulecolour\hrule width 16mm height .4pt}\kern 2.6pt}
+\def\GR@i@footrulecolour{\ifx\GR@o@page\GR@o@kind@standout
+  \color{\GR@o@standouttitlecolour}\else\color{reportrule}\fi}
+
+% ---------------------------------------------------------------- code listings
+% Applied right after listings is loaded (only if a deck loads it), so a deck's own \lstset
+% in the preamble still takes precedence. Neutral surface (reportsurface), so code does not
+% read as a purple block without its bar.
+\def\GR@i@lstsetup{\lstset{
+  basicstyle=\ttfamily\GR@size@code\selectfont,
+  keywordstyle=\color{reportpurple}\bfseries,
+  commentstyle=\color{reportmuted},
+  stringstyle=\color{reportblue!62!black},
+  identifierstyle=,
+  backgroundcolor=\color{reportsurface},
+  frame=single,framerule=0pt,framesep=1.6mm,rulecolor=\color{reportsurface},
+  xleftmargin=1.6mm,xrightmargin=1.6mm,
+  aboveskip=2mm,belowskip=2mm,
+  columns=fullflexible,keepspaces=true,
+  showstringspaces=false,breaklines=true,tabsize=4,upquote=true}}
+\@ifpackageloaded{listings}{\GR@i@lstsetup}{\AddToHook{package/listings/after}{\GR@i@lstsetup}}
+\mode<all>

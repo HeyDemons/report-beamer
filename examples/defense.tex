@@ -1,0 +1,289 @@
+% !TeX program = xelatex
+% defense.tex：硕士学位论文答辩示例。论文是虚构的（大模型智能体的自动设计），页面结构可以直接套用。
+%
+% 演示的主题功能：
+%   department=cs        封面和结束页在“校徽 | 南京大学”之后加计算机学院院徽
+%   progress=bar         标题紫线下的细进度条（结构页、强调页和备用页没有）
+%   sectionpage=true     每个 \section 前自动插入一页章节页；\tableofcontents 生成目录页
+%   biblatex（gb7714-2015） 表格里用 \parencite 写 [n]；\slidecite 在页底列出本页文献；
+%                        \printslidebibliography 生成参考文献页
+%   \figsource           图下的来源行（写 [文献键] 时自动生成“来源：作者 年份”）
+%   TikZ 样式 report fixed / report edit / report flow，pgfplots 图（主题配色）
+%   [standout] 强调页、\closingframe 结束页、\appendix 备用页（页码 A1，不计入总页数）
+%
+% 实验数字全部是虚构的示例，在注释中标为“示例数据”，结果页的来源行也写明“示例数据，非真实
+% 实验结果”；这些数字故意不与任何已发表的结果相同。引用的文献是真实论文，见 refs.bib。
+% 图片用 mwe 宏包的占位图 example-image-*，换成你从论文 PDF 裁出的图即可。
+%
+% 编译（latexmk 会自动运行 biber 处理 refs.bib）：
+%   在仓库根目录：     make examples            输出 build/examples/defense.pdf
+%   在 examples/ 目录：TEXINPUTS=..: latexmk -xelatex defense.tex
+% 复制到别处单独使用时，把本文件、refs.bib 和五个 beamer*GroupReport.sty 放在同一目录
+% （Overleaf 上也是如此，编译器选 XeLaTeX）。
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[department=cs,progress=bar,sectionpage=true]{GroupReport}
+\usepackage[style=gb7714-2015,backend=biber]{biblatex}
+\addbibresource{refs.bib}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning}
+
+\title{大模型智能体的自动设计方法研究}
+\subtitle{硕士学位论文答辩}
+\author[张三]{答辩人：张三 \and 指导教师：李四\ 教授}% \and 在封面上是空白，在 PDF 作者信息里是逗号
+\institute{南京大学\ 计算机学院\quad 计算机科学与技术专业}
+\date{2027 年 5 月}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ---------------------------------------------------------------- 目录
+% 节标题用中文，会出现在目录和章节页上；页面标题按 README 的约定用英文。
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+
+% ================================================================ 1
+\section{研究背景与问题}
+
+% 三个 \point：Problem / Key idea / Method。\slidecite 把本页提到的文献列在页底。
+\begin{frame}{Motivation}
+  \point{1}{Problem：智能体的流程靠人工设计}{ReAct 等方法的推理步骤、工具调用和提示词都由研究者手工确定，\\
+    换一个任务，往往要重新设计和调试。}
+  \vspace{3mm}
+
+  \point{2}{Key idea：把“设计智能体”本身变成搜索问题}{用代码表示智能体，由 Meta Agent 提出新设计，\\
+    在验证集上评估后存入 archive，再据此提出下一个设计。}
+  \vspace{3mm}
+
+  \point{3}{Method：分层搜索 + 代理评估}{把搜索空间分成“模块组合”和“模块内部”两层，\\
+    再用小样本评估筛掉大部分候选，降低搜索成本。}
+  \slidecite{yao2023react,hu2025adas}
+  % 来源：学位论文第 1 章 1.1–1.3 节。
+\end{frame}
+
+\begin{frame}{Contributions}
+  \labelrow[7em]{分层搜索空间}{先在模块组合上搜索结构，再在选中的结构内改写提示词与参数。}
+  \labelrow[7em]{代理评估}{每个候选先在 20 道题的小样本上打分，排名靠前的才做完整评估。}
+  \labelrow[7em]{实验验证}{在 DROP、MGSM、GPQA 三个基准上，与人工设计的方法和 ADAS 比较。}
+  \takeaway{目标：用更低的搜索成本，找到更好的智能体设计。}
+  % 来源：学位论文第 1 章 1.4 节。
+\end{frame}
+
+% ================================================================ 2
+\section{相关工作}
+
+% 表格里用 \parencite：gb7714-2015 的 \cite 是上标，\parencite 才是行内的 [n]。
+\begin{frame}{Related Work}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}L{29mm}L{36mm}YL{25mm}@{}}
+    \toprule
+    \key{方法} & \key{设计对象} & \key{如何得到设计} & \key{评估信号}\\
+    \midrule
+    CoT \parencite{wei2022cot} & 提示中的推理示例 & 人工编写 & ---\\
+    ReAct \parencite{yao2023react} & 推理与动作交替的流程 & 人工设计 & ---\\
+    OPRO \parencite{yang2024opro} & 提示词文本 & 大模型按历史得分改写 & 训练集得分\\
+    DSPy \parencite{khattab2023dspy} & 由模型调用组成的程序 & 编译时优化提示与示例 & 自定义指标\\
+    ADAS \parencite{hu2025adas} & 智能体的完整代码 & Meta Agent 逐轮编写 & 验证集得分\\
+    \midrule
+    \key{本文} & 分层的智能体代码 & 分层搜索 + 代理评估 & 小样本 + 验证集\\
+    \bottomrule
+  \end{tabularx}}
+  \takeaway{ADAS 对每个候选都做完整评估，搜索成本随轮数线性增长。}
+  % 来源：学位论文第 2 章表 2.1；各方法的描述见对应论文的方法一节。
+\end{frame}
+
+% ================================================================ 3
+\section{分层搜索与代理评估}
+
+% 方法图用主题的 TikZ 样式：report edit = 被搜索的部分，report fixed = 固定的部分。
+\begin{frame}{Method Overview}
+  \centering
+  \begin{tikzpicture}[node distance=12mm]
+    \node[report fixed] (meta) {Meta Agent};
+    \node[report edit, right=of meta] (cand) {候选智能体\\（Python 代码）};
+    \node[report fixed, right=of cand] (proxy) {代理评估\\（20 道题）};
+    \node[report fixed, right=of proxy] (full) {完整评估\\（验证集）};
+    \node[report fixed, below=7mm of cand] (arch) {Archive};
+    \draw[report flow] (meta) -- node[report lab, above] {提出} (cand);
+    \draw[report flow] (cand) -- (proxy);
+    \draw[report flow] (proxy) -- node[report lab, above] {前 20\%} (full);
+    \draw[report flow] (full) |- (arch);
+    \draw[report flow] (arch) -| node[report lab, pos=.25, below] {历史设计与得分} (meta);
+  \end{tikzpicture}\par
+  \vspace{4mm}
+  \raggedright
+  \labelrow[5.6em]{第一层}{Meta Agent 从模块库（规划、工具调用、反思、投票）中选择并组合模块。}
+  \labelrow[5.6em]{第二层}{结构固定后，只改写各模块内部的提示词与参数。}
+  \labelrow[5.6em]{代理评估}{小样本得分排在前 20\% 的候选，才进入完整评估并写入 archive。}
+  % 来源：学位论文第 3 章图 3.1。
+\end{frame}
+
+% \figsource 紧跟在居中的图后面时，来源行与图的右边缘对齐。
+% 写 [文献键] 时自动生成“来源：作者 年份”，花括号里可以再补图号，例如 \figsource[key]{图 2}。
+\begin{frame}{Search Space: Agents as Code}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \centering
+      \includegraphics[width=.92\linewidth]{example-image-a}
+      \figsource[hu2025adas]{}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \key{ADAS 的做法}
+      \detail{智能体是一段 Python 代码（forward 函数），\\
+        Meta Agent 每轮写出一个完整的新智能体。}
+      \vspace{3mm}
+
+      \key{本文的改动}
+      \detail{代码分成“模块组合”和“模块内部”两层，\\
+        每轮只改其中一层，单步修改更小。}
+    \end{column}
+  \end{columns}
+  % 左图为占位图：换成从 ADAS 论文裁出的搜索空间示意图。
+  % 来源：Hu et al., ICLR 2025, §3；本文的分层见学位论文第 3.2 节。
+\end{frame}
+
+% 图下的结论必须能从图中直接读出：ρ 写在图里，阴影区就是“前 20%”。
+\begin{frame}{Proxy Evaluation}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[width=92mm,height=46mm,only marks,
+        xlabel={小样本得分（20 道题）},ylabel={验证集得分},
+        xmin=30,xmax=85,ymin=30,ymax=82,xtick={30,40,...,80},ytick={40,50,...,80}]
+      \fill[reporttint] (axis cs:70,30) rectangle (axis cs:85,82);
+      \node[report lab,anchor=north east] at (axis cs:84.5,81.5) {前 20\%};
+      \node[report lab,anchor=north west] at (axis cs:31,81.5) {Spearman $\rho = 0.95$};
+      \addplot coordinates {(34,39)(38,34)(41,37)(45,47)(48,43)(52,45)(55,55)(58,50)
+        (60,52)(63,61)(66,57)(68,59)(72,67)(76,65)(81,72)};
+    \end{axis}
+  \end{tikzpicture}\par
+  \raggedright
+  \labelrow[5.6em]{排名一致}{小样本得分与验证集得分的排名基本一致（Spearman $\rho = 0.95$）。}
+  \labelrow[5.6em]{筛选}{阴影区（小样本前 20\%）的三个候选，正是验证集得分最高的三个。}
+  % 示例数据：学位论文第 3.3 节图 3.4，DROP 上一次搜索的 15 个候选。
+  % Q&A：其余基准上的 ρ 为 0.91（MGSM）和 0.78（GPQA，验证集只有 32 题，波动较大）。
+\end{frame}
+
+% ================================================================ 4
+\section{实验与分析}
+
+\begin{frame}{Experimental Setup}
+  \labelrow[6.2em]{模型}{Meta Agent 与 Task Agent 均为 Qwen2.5-72B-Instruct。}
+  \labelrow[6.2em]{对比方法}{人工设计：CoT、ReAct；自动搜索：ADAS（按原文设置复现）。}
+  \labelrow[6.2em]{搜索预算}{每个基准搜索 30 轮，每轮 4 个候选；结果为 5 次运行的平均。}
+  \vspace{3mm}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}L{26mm}YL{24mm}L{18mm}@{}}
+    \toprule
+    \key{基准} & \key{任务} & \key{验证 / 测试} & \key{指标}\\
+    \midrule
+    DROP & 需要离散推理的段落阅读理解 & 128 / 800 & F1\\
+    MGSM & 多语言小学数学应用题 & 128 / 800 & 准确率\\
+    GPQA & 研究生水平的科学选择题 & 32 / 166 & 准确率\\
+    \bottomrule
+  \end{tabularx}}
+  % 示例设置：学位论文第 4.1 节、附录 A。
+\end{frame}
+
+\begin{frame}{Main Results}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}YL{22mm}L{22mm}L{22mm}L{30mm}@{}}
+    \toprule
+    \key{方法} & \key{DROP F1} & \key{MGSM (\%)} & \key{GPQA (\%)} & \key{搜索成本（GPU 时）}\\
+    \midrule
+    CoT（人工设计） & 61.5 & 31.0 & 27.5 & ---\\
+    ReAct（人工设计） & 63.2 & 33.4 & 28.6 & ---\\
+    ADAS（复现） & 70.4 & 41.2 & 30.3 & 410\\
+    \midrule
+    \key{本文} & \key{73.1} & \key{45.6} & \key{32.0} & \key{138}\\
+    \bottomrule
+  \end{tabularx}}
+  \figsource{测试集，5 次运行的平均；示例数据，非真实实验结果}
+  \takeaway{本文在三个基准上都高于 ADAS，搜索成本约为它的三分之一。}
+  % 示例数据：学位论文第 4.2 节表 4.2，测试集，5 次运行的平均；标准差见备用页 A1。
+  % 示例里的数字是编的，并且故意不与任何已发表的结果相同；页面上用 \figsource 写明了这一点。
+  % 真实的报告写真实的数字，来源行写数据出处（例如“测试集，5 次运行的平均”）。
+\end{frame}
+
+\begin{frame}{Search Efficiency}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[width=96mm,height=46mm,
+        xlabel={搜索轮数},ylabel={验证集 F1（DROP）},
+        xmin=0,xmax=30,ymin=60,ymax=78,xtick={0,5,...,30},ytick={60,65,...,75},
+        legend pos=south east,clip=false]
+      \addplot coordinates {(0,62.0)(5,68.9)(10,72.1)(15,73.4)(20,74.2)(25,74.8)(30,75.2)};
+      \addlegendentry{本文}
+      \addplot coordinates {(0,62.0)(5,65.3)(10,67.6)(15,69.2)(20,70.3)(25,71.1)(30,71.6)};
+      \addlegendentry{ADAS（复现）}
+      \draw[densely dashed,reportrule] (axis cs:0,71.6) -- (axis cs:30,71.6);
+      \node[report lab,anchor=south] at (axis cs:10,72.1) {72.1};
+      \node[report lab,anchor=south east] at (axis cs:30,75.2) {75.2};
+      \node[report lab,anchor=south west] at (axis cs:0,71.6) {71.6};
+    \end{axis}
+  \end{tikzpicture}\par
+  \figsource{验证集；示例数据，非真实实验结果}
+  \raggedright
+  \labelrow[5.6em]{搜索效率}{本文第 10 轮（72.1）已超过 ADAS 搜索 30 轮后的得分（71.6，虚线）。}
+  \labelrow[5.6em]{最终得分}{30 轮后本文为 75.2，比 ADAS 高 3.6。}
+  % 示例数据：学位论文第 4.3 节图 4.3，每一轮取到当前为止最好的候选。
+\end{frame}
+
+% 强调页：紫色满版、白色大字，不计入总页数，也没有进度条。
+\begin{frame}[standout]
+  先搜结构、再调细节，\\
+  比每轮重写整个智能体更省、更好
+\end{frame}
+
+% ================================================================ 5
+\section{总结与展望}
+
+\begin{frame}{Summary}
+  \point{1}{分层搜索空间}{模块组合与模块内部分开搜索，每轮的修改更小、更容易评估。}
+  \vspace{3mm}
+
+  \point{2}{代理评估}{20 道题的小样本排名与完整评估一致，只有前 20\% 的候选做完整评估。}
+  \vspace{3mm}
+
+  \point{3}{实验结果}{三个基准上都高于 ADAS，搜索成本约为它的三分之一。}
+\end{frame}
+
+\begin{frame}{Limitations and Future Work}
+  \key{局限}
+  \detail{模块库仍需人工定义；GPQA 这类验证集很小的基准上，代理评估的排名波动较大。}
+  \vspace{4mm}
+
+  \key{展望}
+  \labelrow[5.6em]{模块发现}{让 Meta Agent 自己提出新模块，逐步扩充模块库。}
+  \labelrow[5.6em]{新任务}{把方法用到代码修复等需要执行环境、评估更贵的任务上。}
+\end{frame}
+
+% 参考文献页：一页放不下时自动续页，续页标题为“参考文献 II”。
+\printslidebibliography
+
+% 结束页：构图与封面一致，不计入总页数。
+\closingframe[谢谢][敬请各位老师批评指正]
+
+% ================================================================ 备用页
+% \appendix 之后的页面编号为 A1、A2……，不计入总页数，也没有进度条，留给提问时翻到。
+\appendix
+\begin{frame}{Backup: Hyperparameters and Variance}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}L{40mm}L{24mm}Y@{}}
+    \toprule
+    \key{参数} & \key{取值} & \key{说明}\\
+    \midrule
+    搜索轮数 / 每轮候选 & 30 / 4 & 与 ADAS 复现使用相同预算\\
+    代理评估题数 & 20 & 从验证集中按难度分层抽样\\
+    进入完整评估的比例 & 前 20\% & 每轮至少 1 个\\
+    采样温度 & 0.8 / 0.5 & Meta Agent / Task Agent\\
+    标准差（5 次运行） & 0.6 / 1.1 / 1.4 & DROP / MGSM / GPQA，本文方法\\
+    \bottomrule
+  \end{tabularx}}
+  % 示例数据：学位论文附录 A 表 A.1。
+\end{frame}
+
+\end{document}

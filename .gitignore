@@ -11,8 +11,16 @@ build/
 *.fdb_latexmk
 *.synctex.gz
 *.xdv
+# biblatex / biber
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+# docs/manual.tex is built to build/manual.pdf; a copy compiled in place is not committed either
+/docs/manual.pdf
 
-# The NJU emblem is not redistributed in this repository; run `make logo`.
+# Legacy emblem downloaded by v1's `make logo` (third-party file, not redistributed here).
+# v2 draws the emblem with njuvisual; delete the file or keep it for \setreportlogo.
 assets/nju-emblem*.pdf
 
 .DS_Store

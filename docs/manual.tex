@@ -1,0 +1,861 @@
+% !TeX program = xelatex
+% GroupReport 使用手册：用主题本身排版的幻灯片。
+%
+% 编译：在仓库根目录 make manual，输出 build/manual.pdf（会先编译 examples/，示例页的缩略图
+% 取自 build/examples/*.pdf）。也可以在 docs/ 目录里：
+%   TEXINPUTS=..:../build/examples: latexmk -xelatex manual.tex
+% 没有编译过示例时，示例缩略图的位置显示一行提示，其余页面不受影响。
+%
+% 本手册自己用了三个选项作为现场演示：progress=bar（标题紫线下的进度条）、footline=info
+% （左下角“作者 · 短标题”）和 sectionpage=true（每节前的章节页）。其他选项改变整份文档，
+% 无法在一份 PDF 里切换，手册中用代码、真实的颜色值和示例页说明。
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[progress=bar,footline=info,sectionpage=true]{GroupReport}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{positioning}
+
+% 代码：LaTeX 控制序列为紫色（主题已设好底色、字号和注释颜色）。
+\lstset{language=[LaTeX]TeX,texcsstyle=*\color{reportpurple}}
+\lstdefinelanguage{plain}{}
+\lstdefinestyle{small}{basicstyle=\ttfamily\fontsize{7.8}{9.6}\selectfont}
+\lstdefinestyle{col47}{style=small,linewidth=65mm}
+\lstdefinestyle{col48}{style=small,linewidth=66mm}
+\lstdefinestyle{col52}{style=small,linewidth=72mm}
+\lstdefinestyle{col54}{style=small,linewidth=75mm}
+\lstdefinestyle{col58}{style=small,linewidth=80mm}
+\lstdefinelanguage{shell}{morecomment=[l]\#}
+
+% 正文里的短代码
+\hyphenation{FandolHei FandolKai FandolSong FandolFang}
+
+\newcommand\bs{\textbackslash}
+\newcommand\cs[1]{\texttt{\textbackslash#1}}
+\newcommand\code[1]{\texttt{#1}}
+% 色块：\swatch{颜色}
+\newcommand\swatch[1]{\tikz[baseline=-.3ex]\path[fill=#1,draw=reportrule,line width=.25pt]
+  (0,-.55ex)rectangle(6mm,1.75ex);}
+% 示例 PDF 的某一页（make examples 之后在 build/examples/ 里）；没有时显示提示框。
+% \exthumb{文件名}{页码}{宽度}
+\newcommand\exthumb[3]{{\setlength\fboxsep{0pt}\setlength\fboxrule{.4pt}%
+  \IfFileExists{#1}%
+    {\fcolorbox{reportrulelight}{white}{\includegraphics[page=#2,width=\dimexpr#3-.8pt\relax]{#1}}}%
+    {\fcolorbox{reportrulelight}{reportsurface}{\parbox[c][.5625\dimexpr#3\relax][c]{\dimexpr#3-.8pt\relax}{%
+       \centering\fontsize{7.5}{9}\selectfont\color{reportmuted}#1\\运行 make examples 后显示}}}}}
+% 示例缩略图下的说明
+\newcommand\exopts[1]{\par\vspace{.6mm}{\fontsize{7.4}{9}\selectfont\color{reportmuted}\centering #1\par}}
+% 中文字体样例：已安装时用该字体，否则用 TeX Live 自带的 Fandol 字体。
+% \cjksample{字体名}{Fandol 文件}{文字}
+\newcommand\cjksample[3]{\IfFontExistsTF{#1}{{\CJKfontspec{#1}#3}}{{\CJKfontspec{#2}#3}}}
+
+% contrast=high 的颜色值（beamercolorthemeGroupReport.sty 开头的表格）
+\definecolor{hc-ink}{HTML}{121012}
+\definecolor{hc-muted}{HTML}{504853}
+\definecolor{hc-rule}{HTML}{776D76}
+\definecolor{hc-rulelight}{HTML}{968B95}
+\definecolor{hc-magentadark}{HTML}{A3103E}
+\definecolor{hc-bluedark}{HTML}{235488}
+\definecolor{hc-yellowdark}{HTML}{6E4B00}
+\colorlet{hc-tint}{reportpurple!4}
+\definecolor{hc-surface}{HTML}{F8F7F8}
+
+\title[GroupReport 使用手册]{GroupReport 使用手册}
+\subtitle{南京大学风格的组会报告 Beamer 主题\quad v2.0.0}
+\author[report-beamer]{report-beamer}
+\institute{github.com/HeyDemons/report-beamer}
+\date{2026 年 11 月 28 日}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 含 \end{frame} 的代码
+% 这几段代码里有 \end{frame}，不能写在 [fragile] 页里（beamer 会把它当成本页的结束），
+% 所以先用 \defverbatim 存起来（width= 为所在栏的宽度），再在普通页面里使用。
+\defverbatim[colored,width=80mm]\codeminimal{%
+\begin{lstlisting}[style=col58]
+% !TeX program = xelatex
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{GroupReport}  % 可加选项
+\title{报告题目}
+\subtitle{Subtitle in English}
+\author{汇报人}
+\institute{南京大学 计算机学院}
+\date{2026 年 11 月}
+\begin{document}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+\begin{frame}{Motivation}
+  \point{1}{Problem}{一句话说明问题。}
+\end{frame}
+\closingframe
+\end{document}
+\end{lstlisting}}
+
+\defverbatim[colored,width=72mm]\codestructure{%
+\begin{lstlisting}[style=col52]
+\section{实验}  % 自动插入章节页
+% 不开 sectionpage 时手动插入：
+\begin{frame}[plain]
+  \sectionpage
+\end{frame}
+\begin{frame}[standout]
+  一句话的核心结论
+\end{frame}
+\closingframe  % 谢谢 / 敬请批评指正
+\closingframe[谢谢][欢迎提问与讨论]
+\closingframe[Thank you][]  % 无副文字
+\end{lstlisting}}
+
+\defverbatim[colored,width=65mm]\codenotes{%
+\begin{lstlisting}[style=col47]
+\begin{frame}{Motivation}
+  ...
+  \note{整段讲稿：先讲问题。}
+  \note[item]{分条讲稿一}
+  \note[item]{分条讲稿二}
+\end{frame}
+\end{lstlisting}}
+
+\defverbatim[colored,width=66mm]\codecover{%
+\begin{lstlisting}[style=col48]
+% [短标题]、[张三] 用于 footline=info
+\title[短标题]{报告题目}
+\subtitle{Subtitle in English}
+\author[张三]{张三}
+\institute{南京大学 计算机学院}
+\date{2026 年 11 月}
+\begin{document}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+\end{lstlisting}}
+
+\defverbatim[colored,width=75mm]\codebibframe{%
+\begin{lstlisting}[style=col54]
+% 一行即可：
+\printslidebibliography
+% 选项交给 \printbibliography：
+\printslidebibliography[keyword=main]
+% 或者自己写一页：
+\begin{frame}[allowframebreaks,t]{参考文献}
+  \printbibliography[heading=none]
+\end{frame}
+\end{lstlisting}}
+
+% ================================================================ 封面与目录
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{目录}
+  \tableofcontents
+\end{frame}
+
+% ================================================================ 1 入门
+\section{入门：安装与编译}
+
+\begin{frame}{GroupReport 是什么}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.47\textwidth}
+      \labelrow[4.2em]{用途}{组会论文报告，也适合开题、中期检查、答辩和学术报告；16:9，XeLaTeX。}
+      \labelrow[4.2em]{外观}{白底，左上角校徽，标题下一条紫色细线；没有页眉条和导航点。}
+      \labelrow[4.2em]{结构页}{设计过的封面、章节页、强调页和结束页。}
+      \labelrow[4.2em]{素材}{校徽、校名、院系标志和 VI 色由 TeX Live 的 njuvisual 宏包绘制，不需要下载图片。}
+      \labelrow[4.2em]{v2 新增}{字体选项、图片来源与 biblatex 引用、进度条、讲稿、高对比度、示例和本手册。}
+    \end{column}
+    \begin{column}{.49\textwidth}
+      \centering
+      {\setlength\fboxsep{0pt}\setlength\fboxrule{.4pt}%
+       \fcolorbox{reportrulelight}{white}{\includegraphics[width=\dimexpr\linewidth-.8pt\relax]{preview.png}}}
+      \figsource{template.tex 的 12 页（docs/preview.png）}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{文件结构}
+  \noindent{\tableformat\fontsize{8.2}{10.2}\selectfont\renewcommand{\arraystretch}{1.16}%
+  \begin{tabularx}{\linewidth}{@{}L{55mm}Y@{}}
+    \toprule
+    \key{文件} & \key{内容}\\
+    \midrule
+    \code{beamerthemeGroupReport.sty} & 入口：选项，报告用宏，\cs{figsource} / \cs{slidecite}，表格列类型，TikZ 样式\\
+    \code{beamercolorthemeGroupReport.sty} & 选项取值检查，颜色与高对比度配色，图表配色，VI 素材宏\\
+    \code{beamerfontthemeGroupReport.sty} & 西文、中文、数学字体，中文强调与标点，字号\\
+    \code{beamerouterthemeGroupReport.sty} & 校徽、标题与紫线、页脚、进度条，封面、章节页、结束页、强调页，讲稿页\\
+    \code{beamerinnerthemeGroupReport.sty} & 列表、block、定理、图表标题、目录、参考文献（含 biblatex）、脚注、代码\\
+    \midrule
+    \code{template.tex} & 12 页的组会论文报告模板\\
+    \code{examples/} & 答辩、开题、中期检查、英文报告四份示例和 \code{refs.bib}\\
+    \code{docs/manual.tex} & 本手册\qquad \code{tests/}\enspace 回归测试\qquad \code{CHANGELOG.md}\enspace 更新日志\\
+    \bottomrule
+  \end{tabularx}}
+  \takeaway{五个 .sty 必须放在一起：复制主题时全部复制。}
+\end{frame}
+
+\begin{frame}[fragile]{安装}
+  \key{TeX Live}\quad 用 XeLaTeX 编译；在 TeX Live 2026 上测试，完整安装已包含全部依赖。\\
+  精简安装时，除了 beamer、ctex、pgf、booktabs 等常用宏包，再补装：
+\begin{lstlisting}[language=shell]
+tlmgr install njuvisual xsavebox media9 appendixnumberbeamer truncate \
+  unicode-math lete-sans-math sourcesans sourcecodepro fandol \
+  tex-gyre tex-gyre-math mwe
+tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
+\end{lstlisting}
+  \detail{xsavebox 依赖的 pdfbase 在 media9 包里；mwe 只有模板和示例的占位图用到。Lete Sans Math 是较新收录的字体，旧版 TeX Live 没有时，数学字体回退到 Latin Modern Math 并给出警告。}
+  \vspace{2mm}
+  \key{字体}\quad 可选。推荐霞鹜文楷（默认）和思源黑体（\code{cjk=hei}）；都没有时用 TeX Live 自带的 Fandol 字体，照常编译，见第 2 节“中文字体”。\par
+  \vspace{2mm}
+  \key{使用}\quad 把五个 \code{beamer*GroupReport.sty} 放在报告所在目录，或把本仓库目录加入 \code{TEXINPUTS}。
+\end{frame}
+
+\begin{frame}{最小示例}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.58\textwidth}
+      \codeminimal
+    \end{column}
+    \begin{column}{.38\textwidth}
+      \key{编译}
+      \detail{\code{latexmk minimal.tex}：仓库里的 \code{.latexmkrc} 已指定 XeLaTeX，latexmk 会自动编译到稳定，用 biblatex 时也会自动运行 biber。}
+      \detail{只用 \code{xelatex} 时要编译两遍：第一遍右下角的总页数还不对，末尾还会多一页“Temporary page!”。}
+      \vspace{2.5mm}
+      \key{从模板开始}
+      \detail{复制 \code{template.tex} 为 \code{main.tex}，逐页替换内容，\code{make DECK=main} 输出 \code{build/main.pdf}。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Makefile}
+  \noindent{\tableformat\fontsize{8.6}{10.6}\selectfont\renewcommand{\arraystretch}{1.16}%
+  \begin{tabularx}{\linewidth}{@{}L{44mm}Y@{}}
+    \toprule
+    \key{命令} & \key{结果}\\
+    \midrule
+    \code{make}\enspace 或\enspace\code{make template} & \code{build/template.pdf}\\
+    \code{make DECK=main} & 本目录的 \code{main.tex} → \code{build/main.pdf}\\
+    \code{make examples} & \code{examples/*.tex} → \code{build/examples/*.pdf}（在 \code{examples/} 里编译）\\
+    \code{make manual} & 本手册 → \code{build/manual.pdf}（先编译示例，缩略图取自其中）\\
+    \code{make test} & 回归测试 \code{tests/check.sh} 的全部默认变体；只跑部分：\code{make test VARIANTS="default serif"}\\
+    \code{make dist} & \code{build/report-beamer-v2.0.0.zip}（Overleaf“Upload Project”）；解压到 \code{build/dist-check/} 后重新编译，证明可以单独使用\\
+    \code{make ctan} & \code{build/groupreport-ctan.zip}：CTAN 目录结构，只打包、不上传\\
+    \code{make clean} & 删除 \code{build/}\\
+    \bottomrule
+  \end{tabularx}}
+  \detail{在 \code{examples/} 里手动编译：\code{TEXINPUTS=..: latexmk -xelatex defense.tex}（\code{..} 让它找到上一级的主题文件）。每次 latexmk 最长运行 \code{TIMEOUT} 秒（默认 600）。}
+\end{frame}
+
+\begin{frame}{Overleaf}
+  \begin{enumerate}
+    \item 本地运行 \code{make dist}，得到 \code{build/report-beamer-v2.0.0.zip}：五个 .sty、\code{template.tex}、\code{examples/}、README（含预览图）、LICENSE 和 \code{.latexmkrc}。
+    \item Overleaf：New Project → Upload Project，选这个 zip。
+    \item Menu → Compiler 选 \key{XeLaTeX}，Main document 选 \code{template.tex}。示例要和 \code{refs.bib} 一起移到项目根目录（与 .sty 同一目录）再编译。
+    \item \key{字体}：TeX Live（含 Overleaf）只有霞鹜文楷 GB Lite 的常规体（lxgw-fonts，没有 Medium），主题不用它，中文会回退到 FandolKai。从 \code{github.com/lxgw/LxgwWenKai/releases} 下载 \code{LXGWWenKai-Regular.ttf} 和 \code{LXGWWenKai-Medium.ttf}，上传到项目根目录；主题按文件名找到它们。
+    \item \key{校徽}：取决于 Overleaf 的 TeX Live 是否含 njuvisual 和 xsavebox；没有时主题给出警告、照常编译，只是不画校徽（可上传图片，用 \cs{setreportlogo}\code{\{文件\}}）。
+  \end{enumerate}
+  \vspace{1mm}
+  \detail{上传字体后，在日志（Logs and output files → Raw logs）里应能看到：\\
+    \code{\fontsize{7.6}{9}\selectfont Package beamerfontthemeGroupReport Info: CJK: LXGWWenKai-Regular.ttf (bold LXGWWenKai-Medium.ttf; emphasis FandolHei-Regular.otf, ...)}}
+\end{frame}
+
+% ================================================================ 2 主题选项
+\section{主题选项}
+
+\begin{frame}{选项一览}
+  \noindent{\tableformat\fontsize{8}{9.6}\selectfont\renewcommand{\arraystretch}{1.1}%
+  \begin{tabularx}{\linewidth}{@{}L{19mm}L{50mm}Y@{}}
+    \toprule
+    \key{选项} & \key{取值（第一个为默认）} & \key{作用}\\
+    \midrule
+    \code{font} & \code{sans}, \code{serif} & 西文：Source Sans 3 / Times New Roman（v1）\\
+    \code{cjk} & \code{auto}, \code{kai}, \code{hei}, \code{song} & 中文：auto 时 sans 配霞鹜文楷，serif 配宋体\\
+    \code{math} & \code{auto}, \code{default} & unicode-math 与正文一致 / beamer 自己的数学字体\\
+    \code{lang} & \code{zh}, \code{en} & 定理与图表名称、结束页文字、封面校名、“来源”\\
+    \code{sectionpage} & \code{false}, \code{true} & 每个 \cs{section} 前插入章节页\\
+    \code{footline} & \code{number}, \code{info}, \code{none} & 页码 n / N；左侧再加“作者 · 短标题”；不显示\\
+    \code{logo} & \code{emblem}, \code{none} & 校徽、封面校名和水印；none 全部不画\\
+    \code{department} & \code{none}, \code{cs}, \code{software}, \code{ai}, \code{dii}, \code{eng}, \code{physics}, \code{chem} & 封面和结束页加院系标志\\
+    \code{progress} & \code{none}, \code{bar} & 标题紫线下方的细进度条\\
+    \code{covered} & \code{invisible}, \code{transparent} & \cs{pause} 后尚未出现的内容：隐藏 / 浅色预览\\
+    \code{notes} & \code{hide}, \code{show}, \code{right} & \cs{note} 讲稿：不输出 / 单独成页 / 右半屏\\
+    \code{contrast} & \code{normal}, \code{high} & 更深的文字和线条，适合褪色的投影\\
+    \bottomrule
+  \end{tabularx}}
+  {\fontsize{8.6}{10.8}\selectfont\vspace{.8mm}
+  例：\code{\bs usetheme[font=serif,progress=bar]\{GroupReport\}}；取值不分大小写，写错时警告并用默认值。\par
+  本手册用的是 \code{progress=bar,footline=info,sectionpage=true}。\par}
+\end{frame}
+
+\begin{frame}{中文字体：cjk}
+  \noindent{\tableformat\fontsize{8.2}{10}\selectfont\renewcommand{\arraystretch}{1.15}%
+  \begin{tabularx}{\linewidth}{@{}L{17mm}YL{37mm}@{}}
+    \toprule
+    \key{cjk=} & \key{正文字体，依次尝试} & \key{\cs{emph} 的字体}\\
+    \midrule
+    \code{kai}\newline\fm{sans 的默认} & LXGW WenKai GB → LXGW WenKai → 文件 LXGWWenKai-Regular.ttf + -Medium.ttf → Kaiti SC → FandolKai & 细一级的黑体：Source Han Sans SC Normal → Noto Sans CJK SC DemiLight → PingFang SC Light → FandolHei\\
+    \code{hei} & Source Han Sans SC → Noto Sans CJK SC → PingFang SC → FandolHei & 楷体（同 kai 的顺序）\\
+    \code{song}\newline\fm{serif 的默认} & Songti SC → Source Han Serif SC → Noto Serif CJK SC → FandolSong & 楷体\\
+    \bottomrule
+  \end{tabularx}}
+  \detail{只有常规体和粗体都装了才选用，所以粗体中文不是程序加粗的（唯一例外是没有粗体的 FandolKai）。霞鹜文楷没有 Bold，用 Medium 当粗体。中文等宽：kai 用 LXGW WenKai Mono，hei 用 Sarasa Mono SC，没有时用正文的中文字体。}
+  \vspace{2.5mm}
+  \key{样例}\fm{\quad（本机装了哪款就显示哪款，否则显示 Fandol）}\par\vspace{1mm}
+  {\fontsize{10.5}{14}\selectfont
+  \makebox[46mm][l]{\fm{\small kai}\enspace\cjksample{LXGW WenKai}{FandolKai-Regular.otf}{霞鹜文楷 永和九年}}%
+  \makebox[46mm][l]{\fm{\small hei}\enspace\cjksample{Source Han Sans SC}{FandolHei-Regular.otf}{思源黑体 永和九年}}%
+  \makebox[40mm][l]{\fm{\small song}\enspace\cjksample{Songti SC}{FandolSong-Regular.otf}{宋体 永和九年}}\par}
+\end{frame}
+
+\begin{frame}[fragile]{西文与数学字体：font、math}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.55\textwidth}
+      \labelrow[6.6em]{font=sans}{Source Sans 3（缺失时 TeX Gyre Heros），等宽 Source Code Pro；粗体随中文取 Bold 或 Semibold。}
+      \labelrow[6.6em]{font=serif}{v1 的 Times New Roman → TeX Gyre Termes，等宽 Latin Modern Mono。}
+      \labelrow[6.6em]{math=auto}{unicode-math：Lete Sans Math（sans）或 TeX Gyre Termes Math（serif）；\cs{mathrm}、\cs{log} 等用正文字体。}
+      \labelrow[6.6em]{math=default}{不加载 unicode-math；serif 时为 Computer Modern（同 v1）。}
+    \end{column}
+    \begin{column}{.41\textwidth}
+      \key{本页的数学字体}\par\vspace{1mm}
+      $\displaystyle \mathcal{L}(\theta)=-\sum_{i=1}^{N}\log p_\theta(x_i),\quad \boldsymbol{x}\in\mathbb{R}^d$
+      \vspace{2mm}
+      \detail{\cs{boldsymbol} 和 bm 的 \cs{bm} 改为 \cs{symbfit}（粗斜体）；正体粗体用 \cs{symbf}。}
+      \detail{Lete Sans Math 比 Source Sans 3 高约 9\%，配它时缩小到 0.92 倍，与正文等高。}
+      \detail{实际选中的字体：见 \code{.log} 里本主题字体层的 Info 行。}
+    \end{column}
+  \end{columns}
+  \detail{\cs{boldmath} 不会加粗（主题没有声明粗体数学）；\code{font=sans} 下需要时，在 \cs{usetheme} 之后加：}
+\begin{lstlisting}
+\setmathfont{LeteSansMath-Bold.otf}[version=bold,Scale=0.92]
+\end{lstlisting}
+\end{frame}
+
+\begin{frame}{语言、页脚、章节页与校徽}
+  \noindent{\tableformat\fontsize{8.6}{10.6}\selectfont\renewcommand{\arraystretch}{1.2}%
+  \begin{tabularx}{\linewidth}{@{}L{33mm}Y@{}}
+    \toprule
+    \code{lang=en} & 定理 → Theorem，图 → Figure，证明 → Proof；结束页 Thank you / Questions and discussion；封面校名用 NANJING UNIVERSITY；“来源：”→“Source:”，“参考文献”→“References”\\
+    \code{footline=info} & 左下角显示“作者 · 短标题”，取自 \cs{author}\code{[短名]} 和 \cs{title}\code{[短标题]}；放不下时截断加省略号。\key{本手册就是这样}，见左下角\\
+    \code{footline=none} & 不显示页脚\\
+    \code{sectionpage=true} & 每个 \cs{section} 前插入章节页（两位数节号、节标题、短紫线；\cs{section*} 不显示节号）。\key{本手册每节前的那一页}。默认关闭，因为论文报告用 \cs{papertitle} 作分隔\\
+    \code{logo=none} & 不画校徽、封面校名和水印；打草稿时编译更快\\
+    \cs{setreportlogo} & \cs{setreportlogo}\code{\{文件\}} 用图片替换校徽：角上 9mm 宽，封面和结束页左上角 12mm 高，不显示书法校名和水印；\cs{setreportlogo}\code{\{\}} 等同 \code{logo=none}\\
+    \bottomrule
+  \end{tabularx}}
+\end{frame}
+
+\begin{frame}{院系标志：department}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      {\fontsize{8.6}{10.6}\selectfont\code{\bs usetheme[department=cs]\{GroupReport\}}\par}\vspace{1mm}
+      \detail{封面和结束页左上角变成“校徽 | 南京大学 | 院系标志”，用同样的细分隔线隔开；院系标志也染成 reportpurple，整页仍是一种颜色。普通页面左上角仍是南京大学校徽。}
+      \vspace{1.2mm}
+      {\fontsize{8.6}{10.8}\selectfont\setlength\tabcolsep{2pt}%
+      \begin{tabular}{@{}ll@{\hspace{4mm}}ll@{}}
+        \code{ai} & 人工智能学院 & \code{cs} & 计算机学院\\
+        \code{software} & 软件学院 & \code{dii} & 匡亚明学院\\
+        \code{physics} & 物理学院 & \code{chem} & 化学化工学院\\
+        \code{eng} & \multicolumn{3}{l}{现代工程与应用科学学院}\\
+      \end{tabular}\par}
+      \vspace{1.2mm}
+      \detail{取值来自院系官网的域名（njuvisual 的约定）。njuvisual 较旧、没有该院系的图形时，主题给出警告并省略。也可以自己用 \cs{reportdeptemblem} 和 \cs{ifGRhasdept}。}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \centering
+      \exthumb{defense.pdf}{1}{\linewidth}
+      \figsource{examples/defense.tex 的封面（department=cs）}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{进度条与 overlay：progress、covered}
+  \setbeamercovered{transparent=18}% 只在本页生效，效果与 covered=transparent 相同
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \key{progress=bar}\par
+      \detail{标题紫线下方 1pt 处一条 0.6pt 的细条：浅色底条与紫线等长，紫色部分随页码增长（n / N）。}
+      \detail{N 不含附录；\code{[plain]} 页、结构页、强调页和 \cs{appendix} 之后的页面没有进度条。\key{本手册开启了它}，看本页标题下方。}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \key{covered=transparent}\par
+      \detail{\cs{pause} 之后、尚未讲到的内容以 18\% 的浅色显示，听众能预先看到结构。默认 \code{invisible} 完全隐藏。同一处不要同时用 \cs{pause} 和 \code{\bs item<n->}，叠加后几乎看不见。本页翻三次：}
+      \begin{itemize}
+        \item 第一步：先讲问题
+        \pause
+        \item 第二步：再讲方法
+        \pause
+        \item 第三步：最后讲结果
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{讲稿：notes}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.47\textwidth}
+      \codenotes
+      \detail{\cs{note} 写在 frame 里面。讲稿页：左上是页码和页面标题，一条细线，下面是讲稿正文；强调页和结束页的讲稿不显示页码，既无页码也无标题时不画页眉和细线。}
+    \end{column}
+    \begin{column}{.49\textwidth}
+      \labelrow[6.2em]{notes=hide}{默认：不输出讲稿。}
+      \labelrow[6.2em]{notes=show}{每个有 \cs{note} 的页面后面加一页讲稿页（打印讲稿用）。}
+      \labelrow[6.2em]{notes=right}{每页 PDF 宽度加倍：左半边是幻灯片，右半边是讲稿（pgfpages）。}
+      \vspace{2mm}
+      \key{配合演讲工具}
+      \detail{用 \code{notes=right} 编译，再用 pdfpc 等工具打开，例如\\
+        \code{pdfpc --notes=right talk.pdf}\\
+        投影只显示左半边，演讲者屏幕显示讲稿。（pdfpc 的参数以其文档为准。）}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{高对比度：contrast=high}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.55\textwidth}
+      {\fontsize{8.2}{10.4}\selectfont\setlength\tabcolsep{2.4pt}%
+      \begin{tabular}{@{}lllll@{}}
+        \key{report…} & \key{normal} & & \key{high} & \\
+        \code{ink} & \swatch{reportink} & \code{\#201D20} & \swatch{hc-ink} & \code{\#121012}\\
+        \code{muted} & \swatch{reportmuted} & \code{\#605863} & \swatch{hc-muted} & \code{\#504853}\\
+        \code{rule} & \swatch{reportrule} & \code{\#A59AA3} & \swatch{hc-rule} & \code{\#776D76}\\
+        \code{rulelight} & \swatch{reportrulelight} & \code{\#DDD7DC} & \swatch{hc-rulelight} & \code{\#968B95}\\
+        \code{magentadark} & \swatch{reportmagentadark} & \code{\#C8144C} & \swatch{hc-magentadark} & \code{\#A3103E}\\
+        \code{bluedark} & \swatch{reportbluedark} & \code{\#2C64A0} & \swatch{hc-bluedark} & \code{\#235488}\\
+        \code{yellowdark} & \swatch{reportyellowdark} & \code{\#8D6000} & \swatch{hc-yellowdark} & \code{\#6E4B00}\\
+        \code{tint} & \swatch{reporttint} & \code{purple!8} & \swatch{hc-tint} & \code{purple!4}\\
+        \code{surface} & \swatch{reportsurface} & \code{\#F3F1F3} & \swatch{hc-surface} & \code{\#F8F7F8}\\
+      \end{tabular}\par}
+      \vspace{1mm}
+      {\fontsize{7.8}{9.6}\selectfont\color{reportmuted}表中颜色名省略前缀 report，如 \code{ink} 即 \code{reportink}。\par}
+    \end{column}
+    \begin{column}{.41\textwidth}
+      \detail{为褪色的投影仪和大教室准备。颜色名不变、色值更深：文字在白底、浅紫底和浅灰底上都达到 7:1 以上，线条达到 3:1。reportpurple 和图表的四个 VI 色不变。}
+      \vspace{1.5mm}
+      \key{形状也随之调整}
+      \detail{标题紫线 1.04pt → 1.5pt；block 左侧色条 1.2pt → 2.4pt，底色 7\% → 4\%；封面、章节页和结束页不画水印；校名分隔线和节号更深。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ================================================================ 3 页面与宏
+\section{结构页、页面元素与报告用宏}
+
+\begin{frame}{封面}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \codecover
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \detail{左上角是校徽和“南京大学”书法字（\code{lang=en} 时为 NANJING UNIVERSITY），下面左对齐：标题、副标题、短紫线、作者、单位、日期；右侧是裁切的浅色校徽水印。本手册第 1 页就是封面。}
+      \detail{副标题写在 \cs{subtitle} 里，不要在 \cs{title} 里用 \code{\bs\bs} 换行。}
+      \detail{标题很长时标题块自动下移，避开校名；还放不下时校名收起、只留角上的小校徽；最后整体缩小并在 log 中警告。这时请缩短标题，或把后半句移到 \cs{subtitle}。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{章节页、强调页与结束页}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \codestructure
+    \end{column}
+    \begin{column}{.44\textwidth}
+      \labelrow[4.4em]{章节页}{两位数节号、节标题和短紫线，与封面同一左边线。本手册每节前都有一页。}
+      \labelrow[4.4em]{强调页}{紫色满版、白色大字居中，没有校徽、紫线和页脚。写了页面标题时，它以浅色小字显示在正文上方。下一页就是。}
+      \labelrow[4.4em]{结束页}{构图与封面一致。见本手册最后一页。}
+      \vspace{1.5mm}
+      \detail{强调页和结束页不计入右下角的总页数 N。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[standout]{[standout]}
+  强调页：一页只说一句话
+\end{frame}
+
+\begin{frame}{页面元素}{副标题：\textbackslash begin\{frame\}\{标题\}\{副标题\}，显示在标题下方，如本页}
+  \noindent{\tableformat\fontsize{8.6}{10.6}\selectfont\renewcommand{\arraystretch}{1.16}%
+  \begin{tabularx}{\linewidth}{@{}L{34mm}Y@{}}
+    \toprule
+    \code{[plain]} & 不显示页脚；有标题时保留校徽和紫线，没有标题时也不画\\
+    两行的页面标题 & 紫线随之下移，正文也一起下移，不会压线\\
+    \cs{tableofcontents} & 节前是紫色圆形序号，小节灰色缩进（见第 2 页）\\
+    \cs{footnote}\code{\{…\}} & 脚注在正文底部，紫色编号\footnote{这是一个脚注。}\\
+    \cs{transition}\code{\{…\}} & 页码左侧显示紫色的“→ …”，只作用于当前页（看本页右下角）\\
+    \cs{appendix} & 之后的页面（备用页）编号为 A1、A2……，不计入 N，没有进度条\\
+    \code{[allowframebreaks]} & 续页标题加 II、III……；只有一页时不加 I\\
+    block / 定理 / 证明 & 左侧细色条加浅色底（紫、品红、蓝）；\code{lang=zh} 时名称为“定理”“定义”“证明”\\
+    \bottomrule
+  \end{tabularx}}
+  \transition{下一页：报告用宏}
+\end{frame}
+
+\begin{frame}[fragile]{报告用宏：要点、标签行与正文字号}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+\begin{lstlisting}[style=small]
+\point{1}{Problem：现有方法的局限}
+  {用一个例子说明困难在哪里。}
+\labelrow{结果}{从 20\% 升至 50\%}
+\labelrow{对照}{与 baseline 相比如何。}
+\lead{\key{Lead}：一句引导，11.2pt。}
+\detail{正文，9.3pt。\fm{次要信息}}
+\takeaway{一句话总结，紫色加粗。}
+\end{lstlisting}
+      \detail{\cs{labelrow}\code{[标签宽度]}，默认 5.3em；换行后正文对齐。\cs{numdisc}\code{\{n\}} 是单独的圆形序号。}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \point{1}{Problem：现有方法的局限}{用一个例子说明困难在哪里。}
+      \labelrow{结果}{从 20\% 升至 50\%}
+      \labelrow{对照}{与 baseline 相比如何。}
+      \vspace{1.5mm}
+      \lead{\key{Lead}：一句引导，11.2pt。}
+      \detail{正文，9.3pt。\fm{次要信息}}
+      \takeaway{一句话总结，紫色加粗。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}
+  \papertitle{Automated Design of Agentic Systems}{ICLR 2025}[本页由 \textbackslash papertitle\{题名\}\{会议 年份\}[一句话方法] 生成：论文分隔页]
+\end{frame}
+
+\begin{frame}[fragile]{表格：\textbackslash tableformat}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+\begin{lstlisting}[style=small]
+\noindent{\tableformat
+\begin{tabularx}{\linewidth}
+    {@{}L{18mm}YL{12mm}@{}}
+  \toprule
+  \key{Benchmark} & \key{任务}
+    & \key{指标}\\
+  \midrule
+  DROP\newline\fm{GPT-4o}
+    & 阅读理解 & F1\\
+  MGSM & 数学推理 & 准确率\\
+  \bottomrule
+\end{tabularx}}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \noindent{\tableformat
+      \begin{tabularx}{\linewidth}{@{}L{18mm}YL{12mm}@{}}
+        \toprule
+        \key{Benchmark} & \key{任务} & \key{指标}\\
+        \midrule
+        DROP\newline\fm{GPT-4o} & 阅读理解 & F1\\
+        MGSM & 数学推理 & 准确率\\
+        \bottomrule
+      \end{tabularx}}
+      \vspace{3mm}
+      \detail{\cs{tableformat} 设置表格字号（9.9pt）、列间距和行距，配合 booktabs 的 \cs{toprule} / \cs{midrule} / \cs{bottomrule} 和 tabularx。}
+      \detail{列类型 \code{L\{宽度\}} 是左对齐的定宽列，\code{Y} 是左对齐的自适应列。窄列里的英文被断开时，用 \cs{newline} 手动换行。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{方法示意图：TikZ 样式}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.54\textwidth}
+\begin{lstlisting}[style=small]
+% 导言区：\usetikzlibrary{positioning}
+\begin{tikzpicture}
+  \node[report fixed] (t) {Task Agent};
+  \node[report edit,right=12mm of t](m)
+    {Meta Agent};
+  \draw[report flow] (t) --
+    node[report lab,above]{feedback}(m);
+\end{tikzpicture}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{.42\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[report fixed] (t) {Task Agent};
+        \node[report edit,right=12mm of t] (m) {Meta Agent};
+        \draw[report flow] (t) -- node[report lab,above] {feedback} (m);
+      \end{tikzpicture}
+      \par\raggedright\vspace{3mm}
+      \labelrow[6.6em]{report fixed}{固定的、人工设计的部分：灰边灰底}
+      \labelrow[6.6em]{report edit}{被搜索 / 修改的部分：紫边浅紫底}
+      \labelrow[6.6em]{report flow}{组件之间的箭头}
+      \labelrow[6.6em]{report lab}{箭头上的小号灰色标注}
+      \labelrow[6.6em]{report box}{前两者共用的圆角节点样式}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ================================================================ 4 引用、中文排版与颜色
+\section{引用、中文排版与颜色}
+
+\begin{frame}[fragile]{图片来源：\textbackslash figsource}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.54\textwidth}
+\begin{lstlisting}[style=small]
+\centering
+\includegraphics[width=.7\linewidth]{fig}
+\figsource{来源：ADAS, Fig.~3}
+
+% 用 biblatex 时：
+\figsource[hu2025adas]{Fig.~3}
+% → 来源：Hu et al. 2025, Fig. 3
+\end{lstlisting}
+      \detail{一行灰色小字，紧跟在居中的图后面时右端与图片右边缘对齐，否则与栏的右边缘对齐（所以放在 \cs{caption} 之前）。不加前缀：“来源：”自己写；写 \code{[文献键]} 时才自动生成（\code{lang=en}：Source:），条目有 shorthand 时用它代替作者和年份（数字样式中它也替换 [n] 编号）。没有 biblatex 时文献键被忽略并给出警告。}
+    \end{column}
+    \begin{column}{.42\textwidth}
+      \centering
+      \includegraphics[width=.7\linewidth]{example-image-a}
+      \figsource{来源：ADAS, Fig.~3}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{biblatex 与 \textbackslash slidecite}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+\begin{lstlisting}
+% 导言区，在 \usetheme 之后
+\usepackage[style=authoryear,
+  backend=biber]{biblatex}
+% 或 style=gb7714-2015（中文国标）
+\addbibresource{refs.bib}
+
+% 页面上
+ADAS 搜索整个 agent 的代码
+\slidecite{hu2025adas}。
+\slidecite{zhang2025dgm,hu2025adas}
+\end{lstlisting}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \detail{\cs{slidecite} 在页脚之上（脚注之下）列出一行灰色的简短引用：作者、题名（或 shorttitle）、会议或期刊、年份。同一页的引用合并、每篇一次，超过一行时以省略号截断；也会列入参考文献。}
+      \detail{\cs{cite}、\cs{textcite}、\cs{parencite} 照常使用。没有加载 biblatex 时，\cs{slidecite} 给出警告并印出文献键。}
+      \vspace{1mm}
+      \key{引用条的文字}\enspace{\fontsize{7.8}{9}\selectfont\fm{tests/biblatex.tex、examples/defense.tex}}\par\vspace{.5mm}
+      {\fontsize{7.8}{9.6}\selectfont\color{reportmuted}
+       \code{authoryear}：Hu et al., Automated Design of Agentic Systems, ICLR 2025; Zhang et al., Darwin Gödel Machine, arXiv …\par\vspace{.6mm}
+       \code{gb7714-2015}：{\color{reportpurple}[1]} Yao et al., ReAct, ICLR 2023; {\color{reportpurple}[2]} Hu et al., Automated Design of Agentic Systems, ICLR 2025\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{参考文献页}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \codebibframe
+    \end{column}
+    \begin{column}{.44\textwidth}
+      \detail{\cs{printslidebibliography}\code{[选项]} 生成标题为“参考文献”（\code{lang=en}：References）的页面，放不下时自动续页，续页标题为“参考文献 II”“III”，每页都从标题下方开始（自己写时加 \code{t}）。}
+      \detail{样式与主题一致：没有图标，编号紫色，条目为 9.3pt；作者和题名为正文色，其后的会议、年份、DOI 为灰色。测试过 \code{authoryear} 和 \code{gb7714-2015}，其他样式也可用。}
+      \detail{latexmk 会自动运行 biber。不用 biblatex 时，beamer 的 \code{thebibliography} 同样是紫色编号、无图标。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{中文排版：强调与标点}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \key{强调}\par
+      \detail{中文字体没有斜体，\cs{emph} 和 \cs{textit} 改用另一款中文字体：楷体正文用细一级的黑体，黑体和宋体正文用楷体；西文仍是斜体。黑体正文粗体里的强调仍是黑体粗体（文楷 Medium 太轻）。}
+      \vspace{1mm}
+      {\fontsize{10.5}{14}\selectfont 正文里的\emph{强调}与 \emph{emphasis}；\textbf{粗体里的\emph{强调}}\par}
+      \vspace{2.5mm}
+      \key{标点}\par
+      \detail{kai 和 hei 用 CCT：标点占 0.7 字宽，仍是大陆的全角字形和位置，与西文相邻时不留大空；song 保持 v1 的 quanjiao（全角）。文楷和 Kaiti SC 的引号是窄的西文式字形，所以标点取自强调字体或 FandolKai，引号为全角（\code{PunctFamily=false} 可改回）。}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \key{同一句话，不同的 PunctStyle}\par\vspace{1mm}
+      {\fontsize{10}{14}\selectfont
+      \makebox[14mm][l]{\fm{\fontsize{7.8}{9}\selectfont CCT}}FM：o3-mini，Agent（T）完成。\par
+      {\xeCJKsetup{PunctStyle=quanjiao}\makebox[14mm][l]{\fm{\fontsize{7.8}{9}\selectfont quanjiao}}FM：o3-mini，Agent（T）完成。\par}
+      {\xeCJKsetup{PunctStyle=kaiming}\makebox[14mm][l]{\fm{\fontsize{7.8}{9}\selectfont kaiming}}FM：o3-mini，Agent（T）完成。\par}}
+      \vspace{2.5mm}
+      \key{改成别的样式}：在 \cs{usetheme} 之后写
+\begin{lstlisting}
+\xeCJKsetup{PunctStyle=quanjiao}
+% 也可以是 kaiming、banjiao、hangmobanjiao、CCT
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{颜色}
+  \noindent{\fontsize{7.8}{10.2}\selectfont\setlength\tabcolsep{2.4pt}%
+  \begin{tabular}{@{}llll@{\hspace{6mm}}llll@{}}
+    \swatch{reportpurple} & \code{reportpurple} & \code{\#630360} & 标题、紫线 &
+    \swatch{reportmagenta} & \code{reportmagenta} & \code{\#E21956} & VI 品红：填充\\
+    \swatch{reportink} & \code{reportink} & \code{\#201D20} & 正文 &
+    \swatch{reportblue} & \code{reportblue} & \code{\#3677BC} & VI 蓝：填充\\
+    \swatch{reportmuted} & \code{reportmuted} & \code{\#605863} & 次要文字 &
+    \swatch{reportyellow} & \code{reportyellow} & \code{\#FDB913} & VI 黄：填充\\
+    \swatch{reportrule} & \code{reportrule} & \code{\#A59AA3} & 边框 &
+    \swatch{reportgrey} & \code{reportgrey} & \code{\#9A8F99} & 图表中性色\\
+    \swatch{reportrulelight} & \code{reportrulelight} & \code{\#DDD7DC} & 分隔线、网格 &
+    \swatch{reporttint} & \code{reporttint} & \code{purple!8} & 浅紫底色\\
+    \swatch{reportmagentadark} & \code{reportmagentadark} & \code{\#C8144C} & \cs{alert} 文字 &
+    \swatch{reportsurface} & \code{reportsurface} & \code{\#F3F1F3} & 代码块底色\\
+    \swatch{reportbluedark} & \code{reportbluedark} & \code{\#2C64A0} & 蓝色文字 &
+    \swatch{reportyellowdark} & \code{reportyellowdark} & \code{\#8D6000} & 赭色文字\\
+  \end{tabular}\par}
+  \vspace{2.5mm}
+  \detail{VI 辅助色直接写在白底上对比度只是勉强够，所以文字一律用同色相的 \code{*dark} 版本。全部颜色是固定的 sRGB 值，由 njuvisual 的 CMYK 值经 Ghostscript（SWOP）换算。v1 的 \code{reportpurple}、\code{reportink}、\code{reportmuted}、\code{reportrule} 照常可用。}
+  \vspace{1.5mm}
+  \key{换主色}\quad 在 \cs{usetheme} 之后写 \code{\bs definecolor\{reportpurple\}\{HTML\}\{1E5AA8\}}
+  \detail{标题、紫线、图表第一色和校徽都随之改变，\code{reporttint} 也重新计算（除非你自己定义了它）。}
+\end{frame}
+
+\begin{frame}[fragile]{图表配色}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[width=66mm,height=40mm,xmin=0,xmax=4,ymin=0,ymax=5.5,
+            xtick={0,1,2,3,4},ytick={0,2,4},ymajorgrids]
+          \addplot coordinates {(0,1.0) (1,2.2) (2,3.1) (3,3.9) (4,4.6)};
+          \addplot coordinates {(0,0.8) (1,1.7) (2,2.5) (3,3.0) (4,3.4)};
+          \addplot coordinates {(0,0.6) (1,1.2) (2,1.8) (3,2.3) (4,2.6)};
+          \addplot coordinates {(0,0.4) (1,0.8) (2,1.2) (3,1.5) (4,1.8)};
+          \addplot coordinates {(0,0.2) (1,0.4) (2,0.6) (3,0.8) (4,0.9)};
+        \end{axis}
+      \end{tikzpicture}\par
+      {\fontsize{8.6}{10.6}\selectfont
+       \figlegend{630360}{本文}\quad\figlegend{E21956}{消融 1}\quad\figlegend{3677BC}{消融 2}\quad
+       \figlegend{FDB913}{消融 3}\quad\figlegend{9A8F99}{基线}\par}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \detail{加载 pgfplots 后，主题建立循环列表 \code{groupreport} 并设为默认：紫、品红、蓝、黄（深黄描边）、灰，标记为圆、方块、三角、菱形、五边形；坐标轴为灰色小字，图例无边框。}
+      \detail{\cs{figlegend}\code{\{HEX\}\{标签\}}：与曲线同色的图例短线。黄色对比度不足，留给最次要的系列。}
+      \key{matplotlib 用同一组颜色}
+\begin{lstlisting}[language=Python,style=small]
+import matplotlib.pyplot as plt
+from cycler import cycler
+GR = ['#630360', '#E21956',
+      '#3677BC', '#FDB913',
+      '#9A8F99']
+plt.rc('axes',
+  prop_cycle=cycler(color=GR))
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{VI 素材}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      {\fontsize{8.6}{10.8}\selectfont\renewcommand{\arraystretch}{1.25}%
+      \begin{tabular}{@{}ll@{}}
+        \cs{reportemblem}\code{[颜色]\{宽度\}} & 校徽\\
+        \cs{reportname}\code{[颜色]\{宽度\}} & 书法校名\\
+        \cs{reportname*}\code{[颜色]\{宽度\}} & 英文校名\\
+        \cs{reportmotto}\code{[颜色]\{宽度\}} & 校训\\
+        \cs{reportdeptemblem}\code{[颜色]\{宽度\}} & 院系标志\\
+        \cs{ifGRhasemblem}, \cs{ifGRhasdept} & 能否绘制\\
+      \end{tabular}\par}
+      \vspace{2mm}
+      \detail{颜色默认 reportpurple，可写任意 xcolor 表达式，也可写 njuvisual 的键值，例如紫底上的反白校徽 \code{[color=white,color*=reportpurple]}。每种“素材 + 颜色”只绘制一次（每遍编译约多 0.5 秒），之后的引用几乎不花时间；组合尽量少用几种。}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \centering
+      \ifGRhasemblem
+        \reportemblem{13mm}\hspace{5mm}\raisebox{3.5mm}{\reportname{28mm}}\par\vspace{5mm}
+        \reportname*{40mm}\par\vspace{5mm}
+        \reportmotto{28mm}\hspace{6mm}%
+        {\setlength\fboxsep{2.2mm}\colorbox{reportpurple}{\reportemblem[color=white,color*=reportpurple]{10mm}}}\par
+      \else
+        \fm{（njuvisual 或 xsavebox 未安装，素材不显示）}
+      \fi
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ================================================================ 5 示例、测试与迁移
+\section{示例、测试与迁移}
+
+\begin{frame}{示例}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.235\textwidth}\centering
+      \exthumb{defense.pdf}{1}{\linewidth}\par\vspace{1mm}
+      \key{defense.tex}\par{\fontsize{8.4}{10.4}\selectfont 学位论文答辩\par}
+      \exopts{\code{department=cs}, \code{progress=bar}, \code{sectionpage=true}；gb7714-2015、\cs{slidecite}、强调页、备用页}
+    \end{column}
+    \begin{column}{.235\textwidth}\centering
+      \exthumb{proposal.pdf}{1}{\linewidth}\par\vspace{1mm}
+      \key{proposal.tex}\par{\fontsize{8.4}{10.4}\selectfont 开题报告\par}
+      \exopts{\code{department=software}；gb7714-2015、\cs{slidecite}、\cs{figsource}、参考文献页}
+    \end{column}
+    \begin{column}{.235\textwidth}\centering
+      \exthumb{midterm.pdf}{1}{\linewidth}\par\vspace{1mm}
+      \key{midterm.tex}\par{\fontsize{8.4}{10.4}\selectfont 中期检查\par}
+      \exopts{\code{font=serif}, \code{department=software}；不用 biblatex，\cs{figsource} 直接写来源}
+    \end{column}
+    \begin{column}{.235\textwidth}\centering
+      \exthumb{english.pdf}{1}{\linewidth}\par\vspace{1mm}
+      \key{english.tex}\par{\fontsize{8.4}{10.4}\selectfont 英文报告\par}
+      \exopts{\code{lang=en}, \code{department=ai}, \code{footline=info}, \code{covered=transparent}；authoryear、\cs{note}}
+    \end{column}
+  \end{columns}
+  \vspace{2mm}
+  \detail{课题虚构，实验数字是编的（结果页的来源行写明“示例数据”），引用的是真实论文（\code{examples/refs.bib}）；文件开头的注释列出了各自演示的功能。编译：\code{make examples}，或在 \code{examples/} 里 \code{TEXINPUTS=..: latexmk -xelatex defense.tex}；单独使用时把示例、\code{refs.bib} 和五个 .sty 放在同一目录。}
+\end{frame}
+
+\begin{frame}[fragile]{回归测试}
+\begin{lstlisting}[language=shell]
+make test                              # 全部默认变体
+make test VARIANTS="default serif"     # 只跑指定变体
+HIRES=1 tests/check.sh default         # 另外按 110 dpi 渲染每一页（p-XX.png）
+OUT=build/mytests tests/check.sh notes # 输出目录，可写相对路径
+\end{lstlisting}
+  \vspace{-1mm}
+  \noindent{\tableformat\fontsize{8.4}{10.2}\selectfont\renewcommand{\arraystretch}{1.12}%
+  \begin{tabularx}{\linewidth}{@{}L{30mm}Y@{}}
+    \toprule
+    \code{tests/stress.tex} & 每种选项组合编译一次：\code{default hei serif en sectionpage info mathdefault nologo fallback nonjuvisual dept progress covered notes contrast allopts deptnonjv}\\
+    其他变体 & \code{template}，\code{edge}（边界情况），\code{progress41}（45 页的进度条），\code{notespages}（讲稿页），\code{biblatex} / \code{biblatex-gb}（\code{tests/biblatex.tex}，两种样式），\code{examples}，\code{manual}\\
+    真实报告 & \code{REALDECK=/path/to/deck tests/check.sh realdeck-serifcm realdeck-serif realdeck-sans}：复制后编译，原目录不变\\
+    \bottomrule
+  \end{tabularx}}
+  \detail{每个变体一行汇总，例如 \code{\fontsize{7.8}{9}\selectfont default errors=0 missing=0 overfull=0 pages=19 size=138187 time=5s}，缩略图在 \code{build/tests/}变体名\code{/sheet.png}。有错误、缺字、没有 PDF、超时或 latexmk 失败时退出码为 1；Overfull 只统计、不算失败。}
+\end{frame}
+
+\begin{frame}{持续集成、打包与版本}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \key{GitHub Actions}\quad\code{.github/workflows/build.yml}
+      \detail{push 到 main / nju-v2、每个 pull request 和手动触发时：在 \code{texlive/texlive} 容器中编译模板、示例和手册，运行 \code{make test}，再 \code{make dist ctan}；PDF、zip 和测试结果作为 artifact 上传。}
+      \detail{推送 \code{v*} 标签时另建 GitHub Release，附 PDF 和两个 zip，说明取自 \code{CHANGELOG.md} 中对应版本的一节。不会提交到 CTAN。}
+      \detail{CI 镜像里没有霞鹜文楷等字体，PDF 用 TeX Live 回退字体，与预览图略有不同。}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \key{版本}
+      \detail{遵循语义化版本，变化记录在 \code{CHANGELOG.md}。五个 .sty 的 \cs{ProvidesPackage} 写着同一个日期和版本，例如 \code{[2026/11/28 v2.0.0 ...]}；编译日志里可以看到：}
+      {\fontsize{7.8}{9.6}\selectfont\code{Package: beamerthemeGroupReport 2026/11/28 v2.0.0 ...}\par}
+      \vspace{2mm}
+      \key{打包}
+      \detail{\code{make dist}：Overleaf 用的 zip，并在干净目录中解压、编译验证。\code{make ctan}：\code{groupreport/} 下放 README、LICENSE、五个 .sty、\code{doc/}（手册 PDF 与源文件）和 \code{examples/}；只打包，不上传。}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{从 v1 迁移}
+  \begin{itemize}
+    \item \key{保持旧外观}：\code{\bs usetheme[font=serif,math=default]\{GroupReport\}}，字体、数学字体和单行标题的紫线位置与 v1 相同。主要差别：新封面；页码从 n 变为 n / N；没有标题的 \code{[plain]} 页不再画校徽和紫线；block、定理、目录等改用主题样式；页面副标题会显示。
+    \item \key{五个文件}：v1 只有 \code{beamerthemeGroupReport.sty}，v2 有五个 \code{beamer*GroupReport.sty}，要全部复制。
+    \item \key{\code{make logo} 已删除}：校徽由 njuvisual 绘制。v1 下载的 \code{assets/nju-emblem-purple.pdf} 可以删掉，或用 \cs{setreportlogo} 继续使用。
+    \item \key{封面副标题}：v1 写成 \code{\bs title\{报告题目\bs\bs Subtitle\}}，现在改用 \cs{subtitle}。
+    \item \key{照常可用}：v1 的全部宏、四个颜色名（\code{reportpurple!9} 这类写法）、\cs{setreportlogo}；报告自己定义的 \cs{transition}、\cs{inserttransition} 和页脚模板优先于主题的版本。
+    \item \key{总页数}：强调页和 \cs{closingframe} 不计入 N，\cs{appendix} 之后编号为 A1、A2……
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{常见问题}
+  \labelrow[12.5em]{标题后的 \{…\} 成了副标题}{beamer 把 \code{\bs begin\{frame\}\{标题\}} 后紧跟的花括号当作副标题。正文以花括号开头时，在前面加 \cs{noindent}。}
+  \labelrow[12.5em]{加了新图片但 PDF 没更新}{\code{make} 会跟踪 \code{assets/} 的变化；直接用 latexmk 时加 \code{-g}。}
+  \labelrow[12.5em]{编译慢}{打草稿时用 \code{logo=none}，省去绘制校徽。}
+  \labelrow[12.5em]{引用条上方的短线}{\cs{slidecite} 的引用条放在 beamer 的脚注区里，所以和脚注一样以一条短线开头。}
+  \labelrow[12.5em]{biber 不能运行（macOS）}{报错“extracting arm64 binary with lipo failed”（biber 是通用二进制，某些 lipo 取不出本机架构）。\code{make} 和 \code{tests/check.sh} 会自动处理；手动编译时先做一份本机架构的 biber，放到 PATH 最前面：\\
+    {\fontsize{7.6}{9.4}\selectfont\code{mkdir -p build/biber \&\& lipo "\$(command -v biber)" -thin "\$(uname -m)" -output build/biber/biber}\\
+    \code{PATH="\$PWD/build/biber:\$PATH" latexmk -xelatex main.tex}}}
+  \detail{\fm{字体不对见“中文字体”，标点见“中文排版”，\cs{boldmath} 见“西文与数学字体”，\cs{figsource} 的对齐见“图片来源”。}}
+\end{frame}
+
+\closingframe[谢谢][问题与建议请到 GitHub 提 issue]
+
+\end{document}

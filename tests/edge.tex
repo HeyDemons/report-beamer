@@ -1,0 +1,52 @@
+% !TeX program = xelatex
+% Edge cases found in review (tests/check.sh edge): a cover too tall for the lockup, a cover
+% with the background template cleared, a wrapped section title in the TOC, footline=info
+% with a long title, a two-line author and a long \transition, bm/\boldsymbol under
+% unicode-math, a titled [plain] frame, a titled standout frame and a long closing line.
+% Must compile with no errors, no Missing character and no Overfull \hbox.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[footline=info]{GroupReport}
+\usepackage{bm}
+
+\title{一个非常非常长的报告题目：用来测试封面上标题有三行的时候，标题块会不会和左上角的校徽与校名重叠}
+\subtitle{副标题也比较长：Large Language Model Agents for Automated Scientific Discovery and Beyond}
+\author{张三\\导师：李四}
+\institute{南京大学 计算机科学与技术系\\软件新技术国家重点实验室}
+\date{2026 年 11 月 27 日}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+{\setbeamertemplate{background}{}
+\begin{frame}[plain]
+  \titlepage
+\end{frame}}
+
+\begin{frame}{目录}
+  \tableofcontents
+\end{frame}
+
+\section{第一节：一个很长很长很长很长很长很长很长很长很长很长的章节标题，测试目录换行}
+\begin{frame}{Info footline with a long title and a long transition}
+  正文。\footnote{一个脚注，检查它与页脚过渡句之间的距离。}
+  \transition{下一页讲实验结果和消融分析，以及更多的细节}
+\end{frame}
+
+\begin{frame}{Bold math}
+  $\bm{x}\quad \bm\theta\quad \boldsymbol{W}\quad \nabla_{\bm\theta}\mathcal{L}$
+\end{frame}
+
+\begin{frame}[plain]{A plain frame with a title}
+  Emblem and rule stay; no footline.
+\end{frame}
+
+\begin{frame}[standout]{A frame title on a standout frame}
+  Key message
+\end{frame}
+
+\closingframe[感谢各位老师和同学的耐心聆听与宝贵意见]
+
+\end{document}

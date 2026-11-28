@@ -1,0 +1,355 @@
+% beamercolorthemeGroupReport.sty — colours and NJU visual-identity assets for GroupReport.
+% Loaded by beamerthemeGroupReport.sty.
+%
+% ---------------------------------------------------------------- public colour names
+% Every name is a fixed sRGB value (never a CMYK colour), so the emblem, the purple rule
+% and the text match in every PDF viewer. reportpurple, reportink, reportmuted and
+% reportrule are long-standing API (decks write e.g. reportpurple!9, reportink!70).
+%
+%   name                hex      role                                   contrast on
+%                                                                       white / tint / surface
+%   reportpurple        #630360  NJU violet: structure, titles, rule    12.26 / 10.50 / 10.91
+%   reportink           #201D20  body text                              16.69 / 14.29 / 14.85
+%   reportmuted         #605863  secondary text, captions, footline      6.83 /  5.85 /  6.08
+%   reportrule          #A59AA3  borders, rules            (not text)    2.71
+%   reportrulelight     #DDD7DC  faint hairlines, dividers (not text)
+%   reportmagenta       #E21956  NJU magenta: fills, charts, accents     4.66 /  3.99 /  4.15
+%   reportblue          #3677BC  NJU blue:    fills, charts, accents     4.64 /  3.98 /  4.13
+%   reportyellow        #FDB913  NJU yellow:  fills, charts only         1.73   (never text)
+%   reportmagentadark   #C8144C  text-safe magenta (alerted text)        5.74 /  4.91 /  5.11
+%   reportbluedark      #2C64A0  text-safe blue                          6.11 /  5.23 /  5.44
+%   reportyellowdark    #8D6000  text-safe yellow (ochre)                5.52 /  4.72 /  4.91
+%   reportgrey          #9A8F99  neutral chart series      (not text)    3.11
+%   reporttint          #F3EBF2  light purple surface for a deck's own fills = reportpurple!8
+%                                (the theme's blocks tint their own accent colour at 7%)
+%   reportsurface       #F3F1F3  light neutral surface (code listings)
+%
+% Contrast = WCAG 2 ratio; body-size text needs >= 4.5. The three VI accents pass on white
+% only by a hair and fail on the tint, so text uses the *dark variants (same hue, darker).
+% reportyellow on reportpurple is 7.08 (fine for a yellow mark on a purple slide).
+%
+% Changing the accent: \definecolor{reportpurple}{HTML}{...} in the preamble. Beamer colours,
+% the chart cycle and the VI assets follow automatically; reporttint is re-derived at
+% \begin{document} unless you defined reporttint yourself.
+%
+% ---------------------------------------------------------------- contrast=high
+% For washed-out projectors and large rooms. Same names, darker values; \ifGRhighcontrast is
+% true so the outer/inner themes can adjust shapes (no watermark, thicker bars and rule).
+% Every text colour reaches WCAG AAA (>= 7:1) on white, on the tint and on the surface;
+% rules reach the 3:1 that WCAG asks of meaningful graphics even in their light variant.
+%
+%   name                normal   high     high-mode contrast on   role in high mode
+%                                         white / tint / surface
+%   reportpurple        #630360  #630360  12.26 / 11.36 / 11.48   unchanged (already AAA)
+%   reportink           #201D20  #121012  18.94 / 17.55 / 17.73   near-black body text
+%   reportmuted         #605863  #504853   8.78 /  8.13 /  8.21   secondary text (was 6.83)
+%   reportrule          #A59AA3  #776D76   4.96 /  4.60 /  4.64   borders, rules (was 2.71)
+%   reportrulelight     #DDD7DC  #968B95   3.27 /  3.03 /  3.06   hairlines, grid (was 1.42)
+%   reportmagentadark   #C8144C  #A3103E   7.77 /  7.20 /  7.28   alerted text, alert titles
+%   reportbluedark      #2C64A0  #235488   7.79 /  7.22 /  7.29   example text, example titles
+%   reportyellowdark    #8D6000  #6E4B00   7.87 /  7.29 /  7.36   text-safe ochre
+%   reporttint          #F3EBF2  #F9F5F9   (= reportpurple!4 instead of !8: nearly white)
+%   reportsurface       #F3F1F3  #F8F7F8   (lighter neutral surface)
+%   reportmagenta, reportblue, reportyellow, reportgrey: unchanged (VI fills and chart
+%   series; they are not text colours).
+% The high values are the normal ones mixed with black (so each keeps its hue) until text
+% reaches 7:1 on the tint (ink and muted with a margin), rules 4.5:1 and hairlines 3:1 on
+% white. On reportpurple!8 the dark accents drop to 6.7:1, so tinted panels in this mode
+% should stay at !4 or lighter.
+% contrast=normal defines exactly the values of the first table (checked: identical specs).
+%
+% ---------------------------------------------------------------- how the RGB values were chosen
+% njuvisual defines the VI colours in CMYK only (its manual lists no RGB values):
+%   njuviolet (.50,1,0,.40)  njumagenta (.05,1,.55,0)  njublue (.80,.50,0,0)  njuyellow (0,.30,1,0)
+% A CMYK swatch PDF (xdvipdfmx writes `k` operators) was rendered by three engines, sRGB out:
+%                  Ghostscript 10.07      Poppler pdftoppm       macOS sips (Display P3 out,
+%                  (Artifex SWOP ICC)     (built-in, no ICC)     converted to sRGB)
+%   njuviolet      #630360 ( 99,  3, 96)  #5C0F56 ( 92, 15, 86)  #50114A ( 80, 17, 74)
+%   njumagenta     #E21956 (226, 25, 86)  #E31154 (227, 17, 84)  #CF2150 (207, 33, 80)
+%   njublue        #3677BC ( 54,119,188)  #4472C1 ( 68,114,193)  #3B6CA7 ( 59,108,167)
+%   njuyellow      #FDB913 (253,185, 19)  #FAB20B (250,178, 11)  #F3B22A (243,178, 42)
+%   njuviolet!9    #E5DDE9                #EBDEEC                #E7DDE2
+%   njuviolet!6    #EDE7F0                #F1E8F2                #EEE8EB
+% (ImageMagick delegates to Ghostscript and gives identical values.) All four colours are
+% taken from one source, Ghostscript, the only one of the three converting through a
+% standard press (SWOP) profile; Apple's Generic CMYK profile is visibly darker and Poppler's
+% fixed formula is a rough approximation. The previous reportpurple #660361 was already
+% within 3 units of the Ghostscript violet; #630360 is the VI value and has slightly more
+% contrast. CMYK tints come out greyer than RGB mixes (njuviolet!9 -> #E5DDE9, whereas
+% reportpurple!9 = #F1E8F1); the decks' reportpurple!N fills are RGB mixes, and reporttint
+% follows them for consistency.
+%
+% ---------------------------------------------------------------- chart palette
+% pgfplots: when pgfplots is loaded, cycle list `groupreport` is created and made the
+% default (right after pgfplots loads, so a later \pgfplotsset{cycle list name=...} in the
+% preamble still wins). Order, with marks:
+%   1 reportpurple #630360 circle   2 reportmagenta #E21956 square   3 reportblue #3677BC
+%   triangle   4 reportyellow #FDB913 diamond (ochre outline)   5 reportgrey #9A8F99 pentagon
+% Checked for colour-vision deficiency (all pairs, OKLab x100): worst pair grey/magenta
+% dE 9.7 (deutan), normal-vision floor 16.0. Yellow is below 3:1 on white, so its marks get
+% a reportyellowdark outline; label it directly or keep it for the least important series.
+% matplotlib, same palette:
+%   import matplotlib as mpl; from cycler import cycler
+%   mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
+%                                                   '#FDB913', '#9A8F99'])
+%   # text/axes: '#201D20' (ink), '#605863' (muted), gridlines '#DDD7DC'
+% pgfplots axes get the same treatment: axis lines, ticks and tick labels in reportmuted at
+% caption size, axis labels in reportink, grid lines reportrulelight, legend without a frame.
+%
+% ---------------------------------------------------------------- VI assets
+%   \reportemblem[<colour>]{<width>}    NJU emblem (shield)
+%   \reportname[<colour>]{<width>}      calligraphic 南京大学 lockup  (= njuvisual \njuname)
+%   \reportname*[<colour>]{<width>}     NANJING UNIVERSITY wordmark   (= njuvisual \njuname*)
+%   \reportmotto[<colour>]{<width>}     school motto 诚朴雄伟 励学敦行 (calligraphy, 2 lines)
+%   \reportdeptemblem[<colour>]{<width>} the emblem of department=<x> (ai, cs, chem, dii,
+%                                       eng, physics, software); draws nothing without one
+%   \ifGRhasemblem ... \else ... \fi    true when the assets can be drawn
+%   \ifGRhasdept ... \else ... \fi      true when \reportdeptemblem draws something
+%                                       (\ifGRhasemblem, department set, and njuvisual has
+%                                       that emblem)
+% <colour> defaults to reportpurple and may be any xcolor expression. It may instead be a
+% njuvisual key list, passed through unchanged, e.g. the reversed emblem for a purple slide:
+%   \reportemblem[color=white,color*=reportpurple]{8mm}
+% (color* is the emblem's inner fill, white by default; [white] alone gives a blank white
+% shield.) The width is the final width; the height follows the artwork.
+%
+% Cost: njuvisual parses ~50-100 KB of TikZ paths per call. Each (asset, colour) is therefore
+% drawn ONCE per run into an xsavebox (a PDF form XObject) at a reference width and every use
+% is a scaled reference to it. Measured (40 frames, \reportemblem{9mm} in the background on
+% every page, best of 6 single XeLaTeX passes): +0.55 s per pass and +30 KB in total, against
+% 71 s / 1.18 MB when njuvisual draws on every page. Every further (asset, colour) pair used
+% somewhere in the deck costs about another 0.5 s per pass, so keep the set small.
+% A light watermark needs no extra drawing: on white, \tikz\node[opacity=.05,inner sep=0]
+% {\reportemblem{74mm}}; looks the same as \reportemblem[reportpurple!5]{74mm} and reuses
+% the default XObject.
+% The XObject definition is shipped from the shipout/background hook of the next page that is
+% shipped out, which comes before any page that can reference it, so a first use inside a
+% measured-and-discarded box (\settowidth, \sbox, beamer's head/foot measuring) is harmless,
+% and the macros may be used inside another xsavebox.
+%
+% \ifGRhasemblem is false, and the macros draw nothing, when njuvisual.sty or xsavebox.sty
+% is not installed, or when \GroupReportTestNoNjuvisual is defined before \documentclass
+% (test hook). The colours above are hard-coded and do not depend on njuvisual.
+% The logo=none option does not touch \ifGRhasemblem: the outer theme reads the option and
+% decides what to leave out; \reportemblem and friends keep working wherever they are called.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamercolorthemeGroupReport}[2026/11/28 v2.0.0 GroupReport colour theme]
+
+% ---------------------------------------------------------------- option values
+% The theme options are parsed in beamerthemeGroupReport.sty, which loads this layer first;
+% so the values are checked here, before the font, outer and inner layers read them.
+% Values are case-insensitive (font=Serif works). An unknown value gives a warning and the
+% option's default (the first value in its list).
+\def\GR@firstitem#1,#2\@nil{#1}
+% \GR@checkopt{<option>}{<allowed values, default first>}
+\def\GR@checkopt#1#2{%
+  \ifcsname GR@opt@#1\endcsname
+    \expandafter\GR@checkopt@\csname GR@opt@#1\endcsname{#1}{#2}%
+  \fi}
+\def\GR@checkopt@#1#2#3{%
+  \edef\GR@opt@given{#1}%
+  \edef\GR@tmp{\noexpand\lowercase{\noexpand\def\noexpand#1{#1}}}\GR@tmp
+  \let\GR@opt@found\@empty
+  \@for\GR@opt@item:=#3\do{\ifx\GR@opt@item#1\def\GR@opt@found{y}\fi}%
+  \ifx\GR@opt@found\@empty
+    \edef#1{\GR@firstitem#3,\@nil}%
+    \PackageWarningNoLine{beamerthemeGroupReport}{Unknown value `\GR@opt@given' for option
+      `#2';\MessageBreak using `#1'. Allowed values: #3}%
+  \fi}
+\GR@checkopt{font}{sans,serif}
+\GR@checkopt{cjk}{auto,kai,hei,song}
+\GR@checkopt{math}{auto,default}
+\GR@checkopt{lang}{zh,en}
+\GR@checkopt{sectionpage}{false,true}
+\GR@checkopt{footline}{number,info,none}
+\GR@checkopt{logo}{emblem,none}
+\GR@checkopt{department}{none,cs,software,ai,dii,eng,physics,chem}
+\GR@checkopt{progress}{none,bar}
+\GR@checkopt{covered}{invisible,transparent}
+\GR@checkopt{notes}{hide,show,right}
+\GR@checkopt{contrast}{normal,high}
+
+\mode<presentation>
+
+% ---------------------------------------------------------------- colours
+% \ifGRhighcontrast: true with contrast=high. The colour names stay the same; only their
+% values change (table at the top). The outer/inner themes read it for their shapes.
+\newif\ifGRhighcontrast
+\def\GR@tmp{high}\ifx\GR@opt@contrast\GR@tmp\GRhighcontrasttrue\fi
+% reporttint = reportpurple!\GR@tintmix
+\def\GR@tintmix{8}
+\definecolor{reportpurple}{HTML}{630360}
+\ifGRhighcontrast
+  \def\GR@tintmix{4}
+  \definecolor{reportink}{HTML}{121012}
+  \definecolor{reportmuted}{HTML}{504853}
+  \definecolor{reportrule}{HTML}{776D76}
+  \definecolor{reportrulelight}{HTML}{968B95}
+  \definecolor{reportmagenta}{HTML}{E21956}
+  \definecolor{reportblue}{HTML}{3677BC}
+  \definecolor{reportyellow}{HTML}{FDB913}
+  \definecolor{reportmagentadark}{HTML}{A3103E}
+  \definecolor{reportbluedark}{HTML}{235488}
+  \definecolor{reportyellowdark}{HTML}{6E4B00}
+  \definecolor{reportgrey}{HTML}{9A8F99}
+  \colorlet{reporttint}{reportpurple!\GR@tintmix}
+  \definecolor{reportsurface}{HTML}{F8F7F8}
+\else
+\definecolor{reportink}{HTML}{201D20}
+\definecolor{reportmuted}{HTML}{605863}
+\definecolor{reportrule}{HTML}{A59AA3}
+\definecolor{reportrulelight}{HTML}{DDD7DC}
+\definecolor{reportmagenta}{HTML}{E21956}
+\definecolor{reportblue}{HTML}{3677BC}
+\definecolor{reportyellow}{HTML}{FDB913}
+\definecolor{reportmagentadark}{HTML}{C8144C}
+\definecolor{reportbluedark}{HTML}{2C64A0}
+\definecolor{reportyellowdark}{HTML}{8D6000}
+\definecolor{reportgrey}{HTML}{9A8F99}
+\colorlet{reporttint}{reportpurple!\GR@tintmix}
+\definecolor{reportsurface}{HTML}{F3F1F3}
+\fi
+
+% Re-derive reporttint when the preamble changed reportpurple but not reporttint.
+\def\GR@colourspec#1#2{\extractcolorspecs{#1}\GR@cs@model\GR@cs@spec
+  \edef#2{\GR@cs@model:\GR@cs@spec}}
+\GR@colourspec{reportpurple}\GR@purple@shipped
+\GR@colourspec{reporttint}\GR@tint@shipped
+\AtBeginDocument{%
+  \GR@colourspec{reportpurple}\GR@col@a
+  \GR@colourspec{reporttint}\GR@col@b
+  \ifx\GR@col@a\GR@purple@shipped\else
+    \ifx\GR@col@b\GR@tint@shipped\colorlet{reporttint}{reportpurple!\GR@tintmix}\fi
+  \fi}
+
+% ---------------------------------------------------------------- beamer colours
+% Elements designed in the inner/outer themes (blocks, TOC, section page, standout, ...)
+% take their colours there, from the names above.
+\setbeamercolor{normal text}{fg=reportink,bg=white}
+\setbeamercolor{structure}{fg=reportpurple}
+\setbeamercolor{title}{fg=reportpurple}
+\setbeamercolor{subtitle}{fg=reportmuted}
+\setbeamercolor{frametitle}{fg=reportpurple}
+\setbeamercolor{framesubtitle}{fg=reportmuted}
+\setbeamercolor{alerted text}{fg=reportmagentadark}
+\setbeamercolor{example text}{fg=reportbluedark}% beamer's default is green; inner theme may override
+\setbeamercolor{footline}{fg=reportmuted}
+\setbeamercolor{page number in head/foot}{fg=reportmuted}
+
+% ---------------------------------------------------------------- chart palette
+\def\GR@chartsetup{%
+  \pgfplotscreateplotcyclelist{groupreport}{%
+    {reportpurple,thick,mark=*,mark options={solid}},
+    {reportmagenta,thick,mark=square*,mark options={solid}},
+    {reportblue,thick,mark=triangle*,mark options={solid}},
+    {reportyellow,thick,mark=diamond*,mark options={solid,draw=reportyellowdark}},
+    {reportgrey,thick,mark=pentagon*,mark options={solid}}}%
+  \pgfplotsset{cycle list name=groupreport,
+    every axis/.append style={
+      axis line style={reportmuted},
+      every tick/.append style={reportmuted},
+      tick label style={font=\GR@size@caption\selectfont,text=reportmuted},
+      label style={font=\GR@size@caption\selectfont,text=reportink},
+      legend style={draw=none,fill=none,font=\GR@size@caption\selectfont,text=reportink},
+      major grid style={reportrulelight},minor grid style={reportrulelight!60}}}}
+\@ifpackageloaded{pgfplots}{\GR@chartsetup}{\AddToHook{package/pgfplots/after}{\GR@chartsetup}}
+
+% ---------------------------------------------------------------- VI assets
+\newif\ifGRhasemblem
+\GRhasemblemfalse
+\ifdefined\GroupReportTestNoNjuvisual
+  \PackageInfo{beamercolorthemeGroupReport}{Test hook: njuvisual and xsavebox treated as
+    missing; no NJU emblem}
+\else
+  \IfFileExists{njuvisual.sty}{%
+    \IfFileExists{xsavebox.sty}{%
+      \RequirePackage{njuvisual}%
+      \RequirePackage{xsavebox}%
+      \GRhasemblemtrue
+    }{\PackageWarningNoLine{beamercolorthemeGroupReport}{Package xsavebox not found:
+        the NJU emblem is omitted.\MessageBreak Install it with: tlmgr install xsavebox}}%
+  }{\PackageWarningNoLine{beamercolorthemeGroupReport}{Package njuvisual not found:
+      the NJU emblem is omitted.\MessageBreak Install it with: tlmgr install njuvisual}}
+\fi
+
+% Department emblem: needs the assets above, department=<x> and njuvisual's artwork file for
+% <x> (older njuvisual releases have no department emblems).
+\newif\ifGRhasdept
+\GRhasdeptfalse
+\def\GR@tmp{none}
+\ifx\GR@opt@department\GR@tmp\else
+  \ifGRhasemblem
+    \IfFileExists{njuvisual-emblem-\GR@opt@department.def}{\GRhasdepttrue}%
+      {\PackageWarningNoLine{beamercolorthemeGroupReport}{This njuvisual has no emblem for
+         department=\GR@opt@department;\MessageBreak the department emblem is omitted.
+         Update it with: tlmgr update njuvisual}}
+  \fi
+\fi
+
+\NewDocumentCommand{\reportemblem}{O{reportpurple} m}{\GR@vi{emblem}{#1}{#2}}
+\NewDocumentCommand{\reportname}{s O{reportpurple} m}%
+  {\IfBooleanTF{#1}{\GR@vi{name-en}{#2}{#3}}{\GR@vi{name-zh}{#2}{#3}}}
+\NewDocumentCommand{\reportmotto}{O{reportpurple} m}{\GR@vi{motto}{#1}{#2}}
+\NewDocumentCommand{\reportdeptemblem}{O{reportpurple} m}{\ifGRhasdept\GR@vi{dept}{#1}{#2}\fi}
+
+% physics and chem draw their inner field in color* (white) in their own colours, but
+% njuvisual paints it in `color' as soon as a colour is given, which leaves a solid disc.
+% Inside the drawing group they are taken off njuvisual's list of two-colour departments,
+% so color* (white unless given) stays the inner field, as for the other emblems. ai and cs
+% stay on it: their second colour is a brand colour, and one colour is the wanted result.
+% color=default (the department's own colours) leaves njuvisual untouched.
+\ExplSyntaxOn
+\cs_new_protected:Npn \GR@vi@deptinner
+  {
+    \cs_if_exist:NT \c__njuvis_dept_color_clist
+      {
+        \clist_remove_all:Nn \c__njuvis_dept_color_clist { physics }
+        \clist_remove_all:Nn \c__njuvis_dept_color_clist { chem }
+      }
+  }
+\ExplSyntaxOff
+\ifGRhasemblem
+  \newcount\GR@vi@count
+  \newbox\GR@vi@pending      % XObject definitions not shipped yet
+  \def\GR@vi@refwidth{20mm}  % width the artwork is drawn at once; uses scale it
+  % #1 asset (emblem|name-zh|name-en|motto), #2 colour or njuvisual keys, #3 width
+  \newcommand\GR@vi[3]{%
+    \in@{=}{#2}%
+    \ifin@ \edef\GR@vi@key{#1/keys:\detokenize{#2}}%
+    \else \GR@colourspec{#2}\GR@vi@key \edef\GR@vi@key{#1/\GR@vi@key}\fi
+    \ifcsname GR@vi@box@\GR@vi@key\endcsname\else\GR@vi@make{#1}{#2}\fi
+    \edef\GR@vi@name{\csname GR@vi@box@\GR@vi@key\endcsname}%
+    \resizebox{#3}{!}{\xusebox{\GR@vi@name}}}
+  % Draw the asset once into an xsavebox; queue its XObject definition for shipout.
+  \newcommand\GR@vi@make[2]{%
+    \global\advance\GR@vi@count\@ne
+    \expandafter\xdef\csname GR@vi@box@\GR@vi@key\endcsname{GR@vi@\the\GR@vi@count}%
+    \edef\GR@vi@name{GR@vi@\the\GR@vi@count}%
+    \global\setbox\GR@vi@pending\hbox{\unhcopy\GR@vi@pending
+      \expandafter\xsavebox\expandafter{\GR@vi@name}{\GR@vi@draw{#1}{#2}}}}
+  \def\GR@vi@draw#1#2{\csname GR@vi@draw@#1\endcsname{#2}}
+  \def\GR@vi@draw@emblem#1{\njuemblem[#1]{\GR@vi@refwidth}{!}}
+  \expandafter\def\csname GR@vi@draw@name-zh\endcsname#1{\njuname[#1]{\GR@vi@refwidth}{!}}
+  \expandafter\def\csname GR@vi@draw@name-en\endcsname#1{\njuname*[#1]{\GR@vi@refwidth}{!}}
+  \def\GR@vi@draw@motto#1{\njumotto[#1]{\GR@vi@refwidth}{!}}
+  % The department goes in as plain characters (njuvisual compares it with its lists, so an
+  % unexpanded \GR@opt@department would not match). A key list is passed through after it.
+  \def\GR@vi@draw@dept#1{\begingroup
+    \in@{=}{#1}%
+    \ifin@
+      \in@{default}{#1}\ifin@\else\GR@vi@deptinner\fi
+      \edef\GR@vi@call{\noexpand\njuemblem[department=\GR@opt@department,\unexpanded{#1}]}%
+    \else
+      \GR@vi@deptinner
+      \edef\GR@vi@call{\noexpand\njuemblem[department=\GR@opt@department,color=\unexpanded{#1}]}%
+    \fi
+    \GR@vi@call{\GR@vi@refwidth}{!}\endgroup}
+  \AddToHook{shipout/background}{%
+    \ifvoid\GR@vi@pending\else
+      \put(0,0){\copy\GR@vi@pending}\global\setbox\GR@vi@pending\box\voidb@x
+    \fi}
+\else
+  \newcommand\GR@vi[3]{}
+\fi
+\mode<all>

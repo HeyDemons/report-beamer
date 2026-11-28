@@ -1,0 +1,202 @@
+% !TeX program = xelatex
+% english.tex: an English research talk (a fictional study: LoRA adapters for vision transformers).
+%
+% Theme features shown:
+%   lang=en               English names: Figure/Table, "Source:" in \figsource, References,
+%                         Thank you / Questions and discussion, NANJING UNIVERSITY on the cover
+%   department=ai         the School of AI emblem joins the cover and closing lockups
+%   footline=info         short author and short title at the bottom left (\author[...], \title[...])
+%   covered=transparent   overlay steps not yet shown are drawn faintly instead of hidden
+%                         (\item<n->, \onslide<n->, \alert<n> below)
+%   biblatex (authoryear) \parencite / \textcite in the text, \slidecite strip at the bottom,
+%                         \figsource[key]{} under a borrowed figure, \printslidebibliography
+%   pgfplots with the theme's colour cycle, booktabs table, [standout] frame with a title,
+%   \closingframe, \appendix backup frame (numbered A1, not counted)
+%   \note{...}            speaker notes: hidden by default; add notes=show (notes pages) or
+%                         notes=right (second screen, for pdfpc) to the \usetheme options.
+%                         A \note without an overlay specification goes with every step of its
+%                         frame (right for notes=right; with notes=show the 4-step Motivation
+%                         frame gets 4 notes pages); \note<1>{...} attaches it to one step only.
+%
+% The experiment and all its numbers are made up for the example and marked as such in the
+% comments, and on the results plot (which also shows real methods) by a visible source line;
+% the cited papers are real (refs.bib). Figures are mwe placeholders (example-image-*).
+%
+% Compile (latexmk runs biber for refs.bib):
+%   from the repository root:  make examples          -> build/examples/english.pdf
+%   from inside examples/:     TEXINPUTS=..: latexmk -xelatex english.tex
+% To use it elsewhere, put this file, refs.bib and the five beamer*GroupReport.sty files in one
+% folder (on Overleaf too; choose the XeLaTeX compiler).
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[lang=en,department=ai,footline=info,covered=transparent]{GroupReport}
+\usepackage[style=authoryear,backend=biber,maxcitenames=2]{biblatex}
+\addbibresource{refs.bib}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\title[LoRA for Vision Transformers]{Low-Rank Adapters for Vision Transformers}
+\subtitle{What transfers from language models, and what does not}
+\author[S. Zhang]{San Zhang \and Advisor: Prof.\ Si Li}
+\institute{School of Artificial Intelligence, Nanjing University}
+\date{Group meeting, November 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% Overlays: with covered=transparent the later items are already visible, faintly, on slide 1.
+\begin{frame}{Motivation}
+  \begin{itemize}
+    \item<1-> One pretrained backbone, many downstream tasks (BERT, GPT-3, ViT).
+    \item<2-> Full fine-tuning stores a complete copy of the weights for every task.
+    \item<3-> LoRA trains small low-rank updates instead \parencite{hu2022lora};\\
+      on RoBERTa, DeBERTa, GPT-2 and GPT-3 it performs on par with full fine-tuning.
+  \end{itemize}
+  \onslide<4->{\takeaway{Does this carry over to vision transformers, and where should the adapters go?}}
+  \slidecite{devlin2019bert,brown2020gpt3}
+  \note{Start from the practical problem: one ViT-B copy per task is 86M parameters.
+    Ask the audience who has fine-tuned a ViT end to end.}
+\end{frame}
+
+% \figsource[key]{} under a borrowed figure prints "Source: <author> <year>".
+\begin{frame}{Background: Vision Transformer}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.5\textwidth}
+      \centering
+      \includegraphics[width=.92\linewidth]{example-image-a}
+      \figsource[dosovitskiy2021vit]{}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \key{Input}
+      \detail{The image is cut into $16\times16$ patches;\\
+        each patch becomes one token.}
+      \vspace{3mm}
+
+      \key{Backbone}
+      \detail{A standard Transformer encoder\\
+        \parencite{vaswani2017attention}, unchanged from NLP.}
+      \vspace{3mm}
+
+      \key{Size}
+      \detail{ViT-B/16, used in this talk, has 86M parameters.}
+    \end{column}
+  \end{columns}
+  % Placeholder figure: replace it with the model overview figure cropped from the ViT paper.
+  % Source: Dosovitskiy et al., ICLR 2021 (patch size and the 86M of ViT-Base: model table).
+\end{frame}
+
+\begin{frame}{Low-Rank Adaptation}
+  \[
+    h = W_0 x + \Delta W x = W_0 x + B A x,
+    \qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k},\; r \ll \min(d, k)
+  \]
+  \vspace{1mm}
+  \begin{itemize}
+    \item<1-> $W_0$ stays frozen; only $A$ and $B$ are trained.
+    \item<2-> Trainable parameters per matrix: $r(d + k)$ instead of $dk$.\\
+      For $d = k = 768$ and $r = 8$: 12{,}288 instead of 589{,}824, about 2\%.
+    \item<3-> \alert<3>{$B$ starts at zero}, so training starts exactly from the pretrained model.
+  \end{itemize}
+  \slidecite{hu2022lora}
+  % Source: Hu et al., ICLR 2022, Section 4 (method and initialisation).
+\end{frame}
+
+\begin{frame}{Experimental Setup}
+  \labelrow[6.4em]{Backbone}{ViT-B/16 pretrained on ImageNet-21k; frozen except for the adapters.}
+  \labelrow[6.4em]{Tasks}{CIFAR-100 and Oxford Flowers-102, standard train/test splits.}
+  \labelrow[6.4em]{Baselines}{Linear probe; full fine-tuning; ResNet-50 fine-tuned end to end\\
+    as a convolutional reference \parencite{he2016resnet}.}
+  \labelrow[6.4em]{LoRA}{Rank $r \in \{4, 8, 16\}$ on the query and value projections; 3 seeds each.}
+  % Example setup; training details are on backup slide A1.
+\end{frame}
+
+% The conclusions under the plot appear on the second step; both numbers are written in the plot.
+\begin{frame}{Accuracy vs. Trainable Parameters}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[width=100mm,height=47mm,xmode=log,clip=false,
+        xlabel={Trainable parameters (millions, log scale)},ylabel={CIFAR-100 accuracy (\%)},
+        xmin=.05,xmax=200,ymin=78,ymax=93,ytick={80,85,90}]
+      % series labelled directly instead of a legend
+      \addplot coordinates {(0.22,89.2)(0.37,90.3)(0.67,90.6)};
+      \addplot coordinates {(86,91.0)};
+      \addplot coordinates {(0.08,80.1)};
+      \addplot coordinates {(23.7,85.4)};
+      \node[report lab,anchor=north west,align=left] at (axis cs:0.37,90.1)
+        {LoRA, \textit{r} = 4, 8, 16\\\textit{r} = 8: 0.37M, 90.3};
+      \node[report lab,anchor=north east,align=right] at (axis cs:80,91.0)
+        {Full fine-tuning\\86M, 91.0};
+      \node[report lab,anchor=west] at (axis cs:0.09,80.1) {Linear probe};
+      \node[report lab,anchor=east] at (axis cs:21,85.4) {ResNet-50, full};
+    \end{axis}
+  \end{tikzpicture}\par
+  \figsource{Mean of 3 seeds; example data, not real results}
+  \raggedright
+  \onslide<2->{%
+  \labelrow[6.4em]{Accuracy}{LoRA with $r = 8$ is 0.7 points below full fine-tuning (90.3 vs.\ 91.0).}
+  \labelrow[6.4em]{Cost}{It trains 0.37M parameters, less than 0.5\% of the 86M of full fine-tuning.}}
+  % Example data (made up for this template): mean of 3 seeds; standard deviations <= 0.2.
+  % Parameter counts include the 100-class head (0.08M).
+  \note{Point at the purple curve first: going from r = 4 to r = 16 buys only 1.4 points.}
+\end{frame}
+
+\begin{frame}{Ablation: Which Projections to Adapt}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}YL{30mm}L{26mm}L{26mm}@{}}
+    \toprule
+    \key{Adapted matrices ($r = 8$)} & \key{Trainable (M)} & \key{CIFAR-100} & \key{Flowers-102}\\
+    \midrule
+    Q only & 0.22 & 88.7 & 97.9\\
+    % \leavevmode: a colour command at the very start of a p-column cell adds an empty line
+    \leavevmode\alert<2>{Q, V} & \leavevmode\alert<2>{0.37} & \leavevmode\alert<2>{90.3}
+      & \leavevmode\alert<2>{98.6}\\
+    Q, K, V, O & 0.67 & 90.5 & 98.7\\
+    Q, K, V, O + MLP & 1.40 & 90.6 & 98.6\\
+    \bottomrule
+  \end{tabularx}}
+  \onslide<2->{\takeaway{Q and V give most of the gain; adapting more matrices adds at most 0.3 points.}}
+  % Example data (made up for this template): accuracy in %, mean of 3 seeds.
+\end{frame}
+
+% A standout frame may have a title: it is shown as a small light line above the message.
+\begin{frame}[standout]{Takeaway}
+  Low-rank adapters transfer to ViTs:\\
+  adapt Q and V first.
+\end{frame}
+
+\begin{frame}{Limitations and Next Steps}
+  \point{1}{Classification only}{Detection and segmentation heads may need a different placement.}
+  \vspace{3mm}
+
+  \point{2}{One backbone size}{ViT-L/16 is next; the best rank may grow with the model width.}
+  \vspace{3mm}
+
+  \point{3}{Other parameter-efficient methods}{Compare with prompt tuning and bottleneck adapters\\
+    at the same parameter budget.}
+\end{frame}
+
+\printslidebibliography
+
+\closingframe
+
+% Backup slides after \appendix are numbered A1, A2, ... and not counted in the total.
+\appendix
+\begin{frame}{Backup: Training Details}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}L{36mm}YY@{}}
+    \toprule
+    & \key{LoRA} & \key{Full fine-tuning}\\
+    \midrule
+    Optimiser & AdamW & AdamW\\
+    Learning rate & $10^{-3}$ & $10^{-5}$\\
+    Batch size / epochs & 128 / 20 & 128 / 20\\
+    Input resolution & $224 \times 224$ & $224 \times 224$\\
+    GPU memory (one A100) & 9.8 GB & 21.5 GB\\
+    \bottomrule
+  \end{tabularx}}
+  % Example values (made up for this template).
+\end{frame}
+
+\end{document}

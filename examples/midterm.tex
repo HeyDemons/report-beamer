@@ -1,0 +1,155 @@
+% !TeX program = xelatex
+% midterm.tex：硕士学位论文中期检查示例，与 proposal.tex 是同一个虚构课题（仓库级缺陷修复）。
+% 按中期检查的常见顺序组织：进展概览、已完成工作、存在问题、后续计划。
+%
+% 演示的主题功能：
+%   font=serif           v1 的字体：Times New Roman + 宋体（数学字体为 TeX Gyre Termes Math）
+%   department=software  封面和结束页在“校徽 | 南京大学”之后加软件学院院徽
+%   booktabs 结果表 + \tableformat，表下用 \figsource 写数据来源
+%   \figsource{...}      不加载 biblatex 时直接写来源文字（本例不需要 biber）
+%   \transition{...}     本页页码左侧的紫色提示，只作用于这一页
+%   TikZ 样式 report fixed / report edit / report flow，\closingframe 结束页
+%
+% 实验数字全部是虚构的示例，在注释中标为“示例数据”。图片用 mwe 宏包的占位图。
+%
+% 编译：
+%   在仓库根目录：     make examples            输出 build/examples/midterm.pdf
+%   在 examples/ 目录：TEXINPUTS=..: latexmk -xelatex midterm.tex
+% 复制到别处单独使用时，把本文件和五个 beamer*GroupReport.sty 放在同一目录
+% （Overleaf 上也是如此，编译器选 XeLaTeX）。
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[font=serif,department=software]{GroupReport}
+\usetikzlibrary{positioning}
+
+\title{仓库级缺陷修复的代码智能体研究}
+\subtitle{硕士学位论文中期检查}
+\author[王五]{报告人：王五 \and 指导教师：赵六\ 副教授}% \and 在封面上是空白，在 PDF 作者信息里是逗号
+\institute{南京大学\ 软件学院\quad 软件工程专业}
+\date{2027 年 6 月}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% 一页对照开题计划：做完了什么、正在做什么。时间与 proposal.tex 的甘特图一致。
+\begin{frame}{Progress Overview}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}L{48mm}L{34mm}Y@{}}
+    \toprule
+    \key{开题计划} & \key{计划时间} & \key{当前状态}\\
+    \midrule
+    文献调研与基线复现 & 2026.12 -- 2027.02 & 已完成\\
+    内容一：结构感知检索 & 2027.02 -- 2027.05 & 已完成\\
+    内容二：迭代修复智能体 & 2027.04 -- 2027.08 & 进行中，原型已可运行\\
+    内容三：补丁验证 & 2027.07 -- 2027.09 & 未开始\\
+    全量实验与论文撰写 & 2027.08 -- 2027.12 & 未开始\\
+    \bottomrule
+  \end{tabularx}}
+  \takeaway{前两项按计划完成，内容二已有可运行的原型。}
+\end{frame}
+
+% ================================================================ 已完成工作
+\section{已完成工作}
+
+\begin{frame}{Structure-Aware Retrieval}
+  \centering
+  \begin{tikzpicture}[node distance=12mm]
+    \node[report fixed] (repo) {代码仓库};
+    \node[report edit, right=of repo] (parse) {解析\\目录树 + 调用图};
+    \node[report edit, right=16mm of parse] (rank) {候选文件\\相关度排序};
+    \node[report fixed, right=of rank] (out) {Top-5 文件\\及相关函数};
+    \node[report fixed, above=6mm of rank] (issue) {Issue 描述};
+    \draw[report flow] (repo) -- (parse);
+    \draw[report flow] (parse) -- node[report lab, above] {约 200 个} (rank);
+    \draw[report flow] (issue) -- (rank);
+    \draw[report flow] (rank) -- (out);
+  \end{tikzpicture}\par
+  \vspace{4mm}
+  \raggedright
+  \labelrow[5.6em]{解析}{用 Python 的 ast 模块建立调用图，与目录树一起作为检索的候选范围。}
+  \labelrow[5.6em]{排序}{先按 issue 中出现的类名、函数名召回，再由模型对候选文件打分排序。}
+  % 学位论文第 3 章的初稿已写完这一部分。“约 200 个”为 SWE-bench Lite 上候选文件数的中位数（示例数据）。
+\end{frame}
+
+% 结果表：最好的结果用 \key 标出，表下的 \figsource 写数据来源，结论一行写在最后。
+% \transition 在本页页码左侧提示下一页的内容。
+\begin{frame}{Retrieval Results}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}YL{25mm}L{25mm}L{30mm}@{}}
+    \toprule
+    \key{检索方法} & \key{Top-1 命中率} & \key{Top-5 命中率} & \key{平均输入 token}\\
+    \midrule
+    BM25（文件级） & 38.0\% & 61.3\% & 27.4k\\
+    稠密检索（代码嵌入模型） & 41.7\% & 64.0\% & 25.9k\\
+    \midrule
+    \key{本文：结构感知检索} & \key{52.3\%} & \key{76.7\%} & \key{14.2k}\\
+    \bottomrule
+  \end{tabularx}}
+  \figsource{来源：本组实验，SWE-bench Lite 全部 300 个 issue}
+  \takeaway{Top-5 命中率比 BM25 高 15.4 个百分点，输入 token 约少一半。}
+  \transition{下一项：修复智能体原型}
+  % 示例数据：命中 = 检索结果包含 gold patch 修改的文件；token 数为送入修复模型的平均长度。
+\end{frame}
+
+\begin{frame}{Repair Agent Prototype}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \centering
+      \includegraphics[width=.94\linewidth]{example-image-16x9}
+      \figsource{来源：原型系统的一条运行记录}
+    \end{column}
+    \begin{column}{.44\textwidth}
+      \key{已实现}
+      \detail{工具：读文件、搜索、编辑、运行测试；\\
+        测试失败的输出会写回上下文。}
+      \vspace{3mm}
+
+      \key{正在做}
+      \detail{限制修改轮数；\\
+        把历史补丁压缩成摘要，缩短上下文。}
+    \end{column}
+  \end{columns}
+  % 左图为占位图：换成一条运行记录的截图（issue → 检索 → 补丁 → 测试输出）。
+  % Q&A 示例数据：开发子集 50 个 issue 中解决 9 个，其中 6 个需要两轮以上的修改。
+\end{frame}
+
+% ================================================================ 存在问题
+\section{存在问题}
+
+\begin{frame}{Open Issues}
+  \point{1}{定位对了，补丁却没通过}{检索命中了相关文件的 issue 中，仍有一半以上的补丁无法通过测试，\\
+    主要是改动不完整或改错了函数。}
+  \vspace{3mm}
+
+  \point{2}{上下文开销大}{多轮修改后，测试输出和历史补丁不断累积，\\
+    单个 issue 的输入可超过 100k token。}
+  \vspace{3mm}
+
+  \point{3}{部分 issue 缺少可用的测试}{无法自动判断补丁是否正确，\\
+    需要内容三生成复现测试。}
+  % 示例数据：开发子集 50 个 issue 的错误分析，见学位论文第 4 章草稿。
+\end{frame}
+
+% ================================================================ 后续计划
+\section{后续计划}
+
+\begin{frame}{Next Steps}
+  \noindent{\tableformat
+  \begin{tabularx}{\linewidth}{@{}L{34mm}YL{36mm}@{}}
+    \toprule
+    \key{时间} & \key{工作} & \key{预期结果}\\
+    \midrule
+    2027.07 -- 2027.08 & 完成修复智能体，压缩历史上下文 & 开发子集解决率 $\geq 30\%$\\
+    2027.07 -- 2027.09 & 内容三：补丁验证与复现测试生成 & 覆盖缺少测试的 issue\\
+    2027.08 -- 2027.10 & SWE-bench Lite 全量实验与消融 & 投稿 1 篇会议论文\\
+    2027.10 -- 2027.12 & 学位论文撰写 & 完成初稿\\
+    \bottomrule
+  \end{tabularx}}
+  \takeaway{总体计划不变：2027 年 10 月投稿，12 月完成学位论文初稿。}
+\end{frame}
+
+\closingframe[谢谢][请各位老师批评指正]
+
+\end{document}

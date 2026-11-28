@@ -1,0 +1,156 @@
+% !TeX program = xelatex
+% Regression deck: every standard beamer construct plus the theme's own API.
+% tests/check.sh compiles it under several option sets; it must give no errors and
+% no "Missing character" warnings under any of them.
+%
+% Options come from \GRtestoptions, set from the command line, e.g.
+%   latexmk -xelatex -usepretex='\def\GRtestoptions{font=serif}' tests/stress.tex
+\providecommand\GRtestoptions{}
+\documentclass[aspectratio=169,10pt]{beamer}
+\expandafter\usetheme\expandafter[\GRtestoptions]{GroupReport}
+\usepackage{amsmath,listings}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}
+
+\title{一个很长很长的报告题目，用来测试封面标题换行的效果}
+\subtitle{Subtitle: Stress Test of Standard Beamer Constructs}
+\author[张三]{张三}
+\institute{南京大学 计算机学院}
+\date{2026 年 11 月}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+\note{封面讲稿：先介绍自己和报告题目。}
+
+\begin{frame}{目录 Outline}
+  \tableofcontents
+\end{frame}
+
+\section{第一节：方法}
+\subsection{小节 A}
+\begin{frame}{Frame title}{Frame subtitle shown under the title}
+  \begin{itemize}
+    \item 一级条目，含 \alert{alert 文本} 与 \textbf{粗体 Bold} 和 \emph{强调}
+    \item 一级条目
+      \begin{itemize}\item 二级条目\end{itemize}
+  \end{itemize}
+  \begin{enumerate}\item 编号一 \item 编号二\end{enumerate}
+  \begin{description}\item[术语] 说明文字\end{description}
+  脚注测试\footnote{这是一个脚注。}
+  \transition{下一页讲 blocks}
+\end{frame}
+
+\begin{frame}{Blocks}
+  \begin{block}{Block 标题}普通块内容，中文与 English 混排。\end{block}
+  \begin{alertblock}{Alert 标题}警示块内容。\end{alertblock}
+  \begin{exampleblock}{Example 标题}示例块内容。\end{exampleblock}
+\end{frame}
+
+\begin{frame}{Theorem, Proof and Math}
+  \begin{theorem}[Name]若 $x>0$，则 $x^2>0$。\end{theorem}
+  \begin{proof}显然。\end{proof}
+  \begin{definition}定义内容。\end{definition}
+  \begin{equation}
+    \mathcal{L}(\theta)=-\sum_{i=1}^{N}\log p_\theta(x_i),\quad
+    \hat{y}=\arg\max_{y\in\mathcal{Y}} \mathrm{softmax}(QK^\top/\sqrt{d})\,\mathbf{W}
+  \end{equation}
+  行内公式 $\mathbb{E}_{\pi}[G_t]$、$\alpha\beta\gamma\nabla\partial\infty$、$\log x$。
+\end{frame}
+
+\begin{frame}[fragile]{Code}
+\begin{lstlisting}[language=Python]
+def f(x):
+    # 中文注释
+    return x ** 2
+\end{lstlisting}
+  行内代码 \texttt{model.fit(X, y)}。
+\end{frame}
+
+\begin{frame}{一个非常非常长的页面标题，用来测试标题过长时是否会自动换行而不压到紫色细线}
+  正文。引用 \cite{a}。
+\end{frame}
+
+\begin{frame}{A very long English frame title that wraps onto a second line for testing}{With a subtitle as well}
+  正文。
+\end{frame}
+
+\section{第二节：实验}
+\begin{frame}{Figure and Table with Captions}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \begin{figure}\centering\rule{4cm}{2cm}\caption{图题测试}\end{figure}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \begin{table}\centering\caption{表题测试}
+        \begin{tabular}{cc}\toprule a & b\\\midrule 1 & 2\\\bottomrule\end{tabular}
+      \end{table}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Chart}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[width=8cm,height=4.5cm]
+      \addplot coordinates {(0,1) (1,2) (2,1.5)};
+      \addplot coordinates {(0,0.5) (1,1) (2,2)};
+      \addplot coordinates {(0,1.5) (1,0.8) (2,0.6)};
+    \end{axis}
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Talk macros}
+  \lead{\key{Lead}：引导句。}
+  \point{1}{Point 标题}{说明文字。}
+  \labelrow{标签}{标签行文字。}
+  \detail{细节文字。\fm{次要信息}}
+  \takeaway{一句话总结。}
+  {\figlegend{347FFC}{方法}\qquad\figlegend{00A34B}{消融}}
+\end{frame}
+
+% Overlays (covered=), notes (notes=), a figure source under a centred figure, Chinese
+% emphasis and full-width punctuation next to Latin (PunctStyle).
+\begin{frame}{Overlays, notes and a figure source}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.52\textwidth}
+      \begin{itemize}
+        \item 第一步：\textbf{粗体里的\emph{强调}}，正文里的\emph{强调} 与 \emph{emphasis}
+        \pause
+        \item 标点：FM：o3-mini，Agent（T）完成；“引号”与《书名》。
+        \item<3-> 第三步：\alert{alert} 与 \key{key}
+      \end{itemize}
+    \end{column}
+    \begin{column}{.44\textwidth}
+      \centering
+      {\color{reportpurple!20}\rule{36mm}{22mm}}
+      \figsource{来源：ADAS, Fig.~3}
+    \end{column}
+  \end{columns}
+  \note[item]{第一条讲稿：先讲左栏的三步。}
+  \note[item]{第二条讲稿：右图来自 ADAS。}
+\end{frame}
+
+\begin{frame}
+  \papertitle{Full Title of Paper A}{ICLR 2025}[一句话描述这篇论文的方法]
+\end{frame}
+
+\begin{frame}[standout]
+  Questions?
+\end{frame}
+
+\closingframe
+
+\appendix
+\begin{frame}{Backup slide}
+  附录页：不计入总页数。
+\end{frame}
+
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \bibitem{a} A. Author, B. Author. A Paper. NeurIPS 2025.
+  \end{thebibliography}
+\end{frame}
+
+\end{document}

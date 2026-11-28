@@ -1,15 +1,40 @@
-% beamerthemeGroupReport.sty — a Beamer theme for group-meeting paper talks.
+% beamerthemeGroupReport.sty — a Beamer theme for group-meeting paper talks (NJU style).
 %
-% Look: white slides, a university emblem in the top-left corner, a purple rule
-% under the frame title, Times New Roman + Songti SC (with TeX Live fallbacks).
-% Compile with XeLaTeX. See README.md for the full macro reference.
+% Look: white slides, the NJU emblem in the top-left corner, a purple rule under the
+% frame title. Compile with XeLaTeX. See README.md for the full macro reference.
 %
 %   \documentclass[aspectratio=169,10pt]{beamer}
-%   \usetheme{GroupReport}
+%   \usetheme[<options>]{GroupReport}
+%
+% The theme is split into four layers, each in its own file:
+%   beamercolorthemeGroupReport.sty   colours (NJU VI palette, semantic beamer colours)
+%   beamerfontthemeGroupReport.sty    fonts, math fonts, size macros
+%   beamerouterthemeGroupReport.sty   emblem, frame title + rule, footline, structure pages
+%   beamerinnerthemeGroupReport.sty   lists, blocks, theorems, captions, TOC, bibliography, code
+% This file holds the options and the talk macros below.
+%
+% Options (\usetheme[key=value,...]{GroupReport}):
+%   font=sans|serif            Latin font. sans (default): Source Sans 3; serif: Times (v1)
+%   cjk=auto|kai|hei|song      CJK font. auto (default): kai (LXGW WenKai) with font=sans,
+%                              song (Songti) with font=serif
+%   math=auto|default          auto (default): unicode-math with a font matching font=;
+%                              default: leave beamer's math fonts alone (no unicode-math)
+%   lang=zh|en                 names for captions, theorems, closing page (default zh)
+%   sectionpage=false|true     insert a section page at every \section (default false,
+%                              because paper talks use \papertitle as the divider)
+%   footline=number|info|none  page number n/N (default) | author · short title · n/N | nothing
+%   logo=emblem|none           NJU emblem in the top-left corner (default emblem)
+%   department=none|cs|software|ai|dii|eng|physics|chem
+%                              add the school's emblem (njuvisual) to the cover/closing lockup
+%   progress=none|bar          thin progress bar showing the position in the talk (default none)
+%   covered=invisible|transparent  overlay items not yet uncovered: hidden (default) or faint
+%   notes=hide|show|right      beamer notes: hidden (default), notes pages, or on a second
+%                              screen to the right (for pdfpc and similar presenter tools)
+%   contrast=normal|high       high: darker text and rules, no tints/watermark, for poor projectors
 %
 % Customisation (after \usetheme):
-%   \setreportlogo{assets/my-logo.pdf}          % change or move the emblem
-%   \definecolor{reportpurple}{HTML}{660361}     % change the accent colour
+%   \setreportlogo{assets/my-logo.pdf}          % replace the emblem with an image file
+%   \definecolor{reportpurple}{HTML}{630360}     % change the accent colour
 %
 % Macros defined here:
 %   \papertitle{title}{venue}[one-line method]   paper divider slide
@@ -21,114 +46,221 @@
 %   \tableformat, column types L{width} and Y     tables (with booktabs + tabularx)
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{beamerthemeGroupReport}[2026/11/19 Group meeting presentation theme]
+\ProvidesPackage{beamerthemeGroupReport}[2026/11/28 v2.0.0 Group meeting presentation theme]
 \RequirePackage{iftex}
 \RequireXeTeX
+
+% ---------------------------------------------------------------- options
+% Each option stores its value in \GR@opt@<name>; the layer files read these.
+\def\GR@opt@font{sans}
+\def\GR@opt@cjk{auto}
+\def\GR@opt@math{auto}
+\def\GR@opt@lang{zh}
+\def\GR@opt@sectionpage{false}
+\def\GR@opt@footline{number}
+\def\GR@opt@logo{emblem}
+\def\GR@opt@department{none}
+\def\GR@opt@progress{none}
+\def\GR@opt@covered{invisible}
+\def\GR@opt@notes{hide}
+\def\GR@opt@contrast{normal}
+\DeclareOptionBeamer{font}{\def\GR@opt@font{#1}}
+\DeclareOptionBeamer{cjk}{\def\GR@opt@cjk{#1}}
+\DeclareOptionBeamer{math}{\def\GR@opt@math{#1}}
+\DeclareOptionBeamer{lang}{\def\GR@opt@lang{#1}}
+\DeclareOptionBeamer{sectionpage}[true]{\def\GR@opt@sectionpage{#1}}
+\DeclareOptionBeamer{footline}{\def\GR@opt@footline{#1}}
+\DeclareOptionBeamer{logo}{\def\GR@opt@logo{#1}}
+\DeclareOptionBeamer{department}{\def\GR@opt@department{#1}}
+\DeclareOptionBeamer{progress}{\def\GR@opt@progress{#1}}
+\DeclareOptionBeamer{covered}{\def\GR@opt@covered{#1}}
+\DeclareOptionBeamer{notes}{\def\GR@opt@notes{#1}}
+\DeclareOptionBeamer{contrast}{\def\GR@opt@contrast{#1}}
+\ProcessOptionsBeamer
+
 \RequirePackage[UTF8,fontset=none,scheme=plain]{ctex}
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,fit}
 \RequirePackage{booktabs,tabularx,array,ragged2e}
-\usefonttheme{professionalfonts}
-\usefonttheme{serif}
 
-% ---------------------------------------------------------------- fonts
-% Times New Roman and Songti SC on macOS; TeX Gyre Termes and Fandol elsewhere.
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}\setsansfont{Times New Roman}}
-  {
-    \setmainfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,
-      BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}
-    \setsansfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,
-      BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}
-  }
-\IfFontExistsTF{Songti SC}{
-  \setCJKmainfont[BoldFont=Songti SC Bold]{Songti SC}
-  \setCJKsansfont[BoldFont=Songti SC Bold]{Songti SC}
-  \setCJKmonofont{Songti SC}
-}{
-  \setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
-  \setCJKsansfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
-  \setCJKmonofont{FandolFang-Regular.otf}
-}
-
-% ---------------------------------------------------------------- colours
-\definecolor{reportpurple}{HTML}{660361}
-\definecolor{reportink}{HTML}{201D20}
-\definecolor{reportmuted}{HTML}{605863}
-\definecolor{reportrule}{HTML}{A59AA3}
-\setbeamercolor{normal text}{fg=reportink,bg=white}
-\setbeamercolor{structure}{fg=reportpurple}
-\setbeamercolor{frametitle}{fg=reportpurple}
-\setbeamercolor{title}{fg=reportpurple}
-
-% ---------------------------------------------------------------- page frame
-\setbeamerfont{frametitle}{size=\fontsize{13.4}{15.4},series=\bfseries}
-\setbeamerfont{title}{size=\fontsize{20}{23},series=\bfseries}
-\setbeamersize{text margin left=13mm,text margin right=8mm}
-\setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{itemize item}{\scriptsize\raisebox{.2ex}{\textbullet}}
-\setbeamertemplate{itemize subitem}{\tiny\raisebox{.25ex}{\textbullet}}
-
-% The emblem is optional: when the file is missing the corner stays empty.
-\newcommand{\reportlogo}{assets/nju-emblem-purple.pdf}
-\newcommand{\setreportlogo}[1]{\renewcommand{\reportlogo}{#1}}
-\setbeamertemplate{background}{%
-  \begin{tikzpicture}[remember picture,overlay]
-    \IfFileExists{\reportlogo}{%
-      \node[anchor=north west,inner sep=0] at ([xshift=3.33mm,yshift=-3.56mm]current page.north west)
-         {\includegraphics[width=9.0mm]{\reportlogo}};}{}
-    \draw[reportpurple,line width=1.04pt]
-       ([xshift=15.1mm,yshift=-11.03mm]current page.north west) --
-       ([xshift=-4mm,yshift=-11.03mm]current page.north east);
-  \end{tikzpicture}}
-\setbeamertemplate{frametitle}{%
-  \vspace*{2.6mm}\hspace*{2.1mm}\usebeamerfont{frametitle}\strut\insertframetitle\par
-  \vspace*{3.8mm}}
-\setbeamertemplate{title page}{%
-  \centering\vspace*{12mm}
-  {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}
-  \vspace{9mm}{\large\insertauthor\par}
-  \ifx\insertinstitute\empty\else\vspace{1.5mm}{\normalsize\insertinstitute\par}\fi
-  \vspace{2mm}{\normalsize\insertdate\par}}
-\setbeamertemplate{footline}{%
-  \hbox to \paperwidth{\hfil\color{reportmuted}\fontsize{6.5}{7.3}\selectfont
-    \insertframenumber\hskip6mm}\vskip2.2mm}
+\mode<presentation>
+\usecolortheme{GroupReport}
+\usefonttheme{GroupReport}
+\useoutertheme{GroupReport}
+\useinnertheme{GroupReport}
+\mode<all>
 
 % ---------------------------------------------------------------- slide parts
-% Paper divider: full title, venue, and an optional one-line description of the method.
+% Paper divider: full title, venue, and an optional one-line description of the method,
+% centred. Unchanged from v1 (the frame's own rule under the empty title stays).
 \NewDocumentCommand{\papertitle}{m m o}{%
   \begin{center}
-    {\usebeamercolor[fg]{title}\fontsize{18}{21}\selectfont\bfseries #1\par}
+    {\usebeamercolor[fg]{title}\GR@size@papertitle\selectfont\bfseries #1\par}
     \vspace{10mm}
-    {\fontsize{12}{15}\selectfont #2\par}
-    \IfValueT{#3}{\vspace{6mm}{\color{reportmuted}\fontsize{10}{13}\selectfont #3\par}}
+    {\GR@size@papervenue\selectfont #2\par}
+    \IfValueT{#3}{\vspace{6mm}{\color{reportmuted}\GR@size@paperline\selectfont #3\par}}
   \end{center}}
 
 \newcommand{\key}[1]{\leavevmode{\color{reportpurple}\bfseries #1}}
 \newcommand{\fm}[1]{{\color{reportmuted}#1}}
-\newcommand{\lead}[1]{\noindent{\fontsize{11.2}{14.8}\selectfont #1\par}}
-\newcommand{\detail}[1]{\par\vspace{1mm}{\fontsize{9.3}{12.3}\selectfont #1\par}}
-\newcommand{\takeaway}[1]{\par\vspace{2.5mm}\noindent{\fontsize{10.6}{14.1}\selectfont\color{reportpurple}\bfseries #1\par}}
+\newcommand{\lead}[1]{\noindent{\GR@size@lead\selectfont #1\par}}
+\newcommand{\detail}[1]{\par\vspace{1mm}{\GR@size@detail\selectfont #1\par}}
+\newcommand{\takeaway}[1]{\par\vspace{2.5mm}\noindent{\GR@size@takeaway\selectfont\color{reportpurple}\bfseries #1\par}}
 
 % Label + text row. Wrapped or manually broken lines start under the text, not the label.
 \newcommand{\labelrow}[3][5.3em]{%
-  \par\vspace{.9mm}{\fontsize{9.6}{12.4}\selectfont
+  \par\vspace{.9mm}{\GR@size@labelrow\selectfont
   \noindent\makebox[#1][l]{\strut\key{#2}}%
   \parbox[t]{\dimexpr\linewidth-#1\relax}{\raggedright\strut#3\strut}\par}}
 
 % Numbered point: a purple disc, a heading and its explanation.
 \newcommand{\numdisc}[1]{\tikz[baseline=(n.base)]\node[circle,fill=reportpurple,text=white,
-  inner sep=0pt,minimum size=4.4mm,font=\fontsize{8.2}{8.2}\selectfont\bfseries](n){#1};}
+  inner sep=0pt,minimum size=4.4mm,font=\GR@size@numdisc\selectfont\bfseries](n){#1};}
 \newcommand{\point}[3]{%
   \par\noindent\makebox[7.2mm][l]{\numdisc{#1}}%
   \parbox[t]{\dimexpr\linewidth-7.2mm\relax}{\key{#2}\detail{#3}}\par}
 
+% TikZ styles for method diagrams (fixed vs. editable components), as used in the talks:
+%   report box    rounded node base style        report fixed  grey, human-designed part
+%   report edit   purple, part that is searched   report flow   arrow between components
+%   report lab    small muted label on an arrow
+\tikzset{
+  report box/.style={rounded corners=1.2mm,minimum width=22mm,minimum height=8mm,align=center,
+    inner sep=1mm,font=\fontsize{9.2}{10.4}\selectfont,line width=.6pt},
+  report fixed/.style={report box,draw=reportrule,fill=black!5,text=reportmuted},
+  report edit/.style={report box,draw=reportpurple,fill=reportpurple!9,text=reportink},
+  report flow/.style={-{Stealth[length=1.8mm,width=1.5mm]},line width=.7pt,draw=reportink!70},
+  report lab/.style={font=\fontsize{7.8}{9}\selectfont,text=reportmuted,align=center,inner sep=.8mm}}
+
 % A coloured line for a legend that matches a figure's series colour (HEX without #).
 \newcommand{\figlegend}[2]{\textcolor[HTML]{#1}{\rule[.55ex]{3.7mm}{1.4pt}}\,#2}
+
+% ---------------------------------------------------------------- sources and citations
+% \figsource{text}        one muted line in the caption size, flush right under a figure:
+%                           \includegraphics[width=.8\linewidth]{fig}\figsource{来源：ADAS, Fig.~3}
+%                         Directly after a centred figure narrower than the column it ends at
+%                         the figure's right edge (the last line is measured), elsewhere at the
+%                         right edge of the column (so put it before a \caption to align it
+%                         with the figure). Long text wraps, ragged left.
+% \figsource[key]{text}   with biblatex: "来源：Hu et al. 2025, text" ("Source: ..." with
+%                         lang=en; the entry's shorthand, if any, replaces name and year; empty
+%                         text gives just the citation). Without biblatex the key is ignored.
+% \slidecite{key1,key2}   with biblatex: one muted line at the bottom of the frame, above the
+%                         footline and below any footnotes ("[1] Hu et al., Title, Venue 2025;
+%                         ..."), collected over the frame (each key once) and cut with an
+%                         ellipsis if it is longer than the line. The keys are also \nocite'd,
+%                         so they are in the bibliography. Without biblatex the keys are printed.
+%                         Normal \cite, \textcite, ... work as usual.
+%                         Overlays: beamer typesets material that is still covered (\pause,
+%                         <+->, \uncover), so the strip lists the frame's keys from the first
+%                         slide on and does not change from slide to slide; only a key inside
+%                         \only<n>{...} is limited to those slides.
+%                         [allowframebreaks]: beamer emits the footnote area only on the last
+%                         page of such a frame, so the whole strip appears there; cite with
+%                         \cite, or split the frame, instead.
+%                         [standout]: the strip is set in the regular weight in the light colour
+%                         of the standout title, with white labels.
+% \printslidebibliography[options]  a frame titled 参考文献 / References (allowframebreaks,
+%                         top-aligned, continuation pages numbered II, III, ...) with
+%                         \printbibliography[heading=none,options]. Needs biblatex.
+\RequirePackage{truncate}
+\providecommand\GR@ifbiblatex{\@secondoftwo}% the inner theme sets it when biblatex is loaded
+\def\GR@t@en{en}
+\def\GR@t@ifen{\ifx\GR@opt@lang\GR@t@en\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi}
+\def\GR@srcprefix{\GR@t@ifen{Source:\ }{来源：}}
+\def\GR@refname{\GR@t@ifen{References}{参考文献}}
+\newdimen\GR@fs@offset
+% \GR@fs@iffil<skip>: \ifin@ true when the skip has infinite stretch (centred paragraphs)
+\def\GR@fs@iffil#1{\edef\GR@fs@tmp{\noexpand\in@{\detokenize{fil}}{\the#1}}\GR@fs@tmp}
+\NewDocumentCommand\figsource{o m}{%
+  \par
+  % offset of the figure's right edge from the column's right edge, when the last line of a
+  % centred paragraph (figure environment, \centering) is directly above: half the
+  % difference between the line's width and its natural width
+  % (\lastbox loses a box's shift, so only where lines are not shifted: outside lists)
+  \GR@fs@offset\z@
+  \ifvmode\ifinner\ifdim\@totalleftmargin=\z@
+    \GR@fs@iffil\leftskip\ifin@\GR@fs@iffil\rightskip\fi
+    \ifin@
+      \setbox\z@\lastbox
+      \ifhbox\z@
+        \setbox\tw@\hbox{\unhcopy\z@}%
+        \ifdim\wd\tw@<\wd\z@\GR@fs@offset=\dimexpr(\wd\z@-\wd\tw@)/2\relax\fi
+      \fi
+      \ifvoid\z@\else\nointerlineskip\box\z@\fi
+    \fi
+  \fi\fi\fi
+  \nointerlineskip\vskip .9mm
+  {\leftskip\z@ plus 1fil\rightskip\GR@fs@offset\parfillskip\z@\parindent\z@
+   \GR@size@caption\selectfont\color{reportmuted}%
+   \noindent\strut
+   \IfValueTF{#1}%
+     {\GR@ifbiblatex
+       {\GR@srcprefix\GR@i@sourcecite{#1}\if\relax\detokenize{#2}\relax\else, #2\fi}%
+       {\PackageWarning{beamerthemeGroupReport}{\string\figsource[#1]: the key is ignored
+          without biblatex}#2}}%
+     {#2}%
+   \strut\par}}
+\let\GR@slidecites\@empty
+\newcommand\slidecite[1]{\@bsphack
+  \GR@ifbiblatex{\nocite{#1}}%
+    {\PackageWarning{beamerthemeGroupReport}{\string\slidecite{#1}: biblatex is not loaded;
+      \MessageBreak printing the key}}%
+  \edef\GR@sc@keys{\zap@space#1 \@empty}%
+  \@for\GR@sc@key:=\GR@sc@keys\do{\ifx\GR@sc@key\@empty\else
+    \edef\GR@sc@tmp{\noexpand\in@{,\GR@sc@key,}{,\GR@slidecites,}}\GR@sc@tmp
+    \ifin@\else
+      \xdef\GR@slidecites{\ifx\GR@slidecites\@empty\else\GR@slidecites,\fi\GR@sc@key}%
+    \fi\fi}%
+  \@esphack}
+\def\GR@sc@printkeys{\let\GR@sc@sep\@empty
+  \@for\GR@sc@key:=\GR@slidecites\do{\GR@sc@sep
+    \texttt{\expandafter\detokenize\expandafter{\GR@sc@key}}\def\GR@sc@sep{; }}}
+% The line is added to beamer's frame footnote box when the slide body ends, so beamer
+% places it at the bottom of the text area (after the footnote rule and footnotes) and the
+% frame content makes room for it. Reset at the start of every slide; each slide collects
+% the keys of everything typeset on it, covered material included (see above).
+% Colours: reportmuted; on a [standout] frame (purple page, bold white text) the standout
+% title colour in the regular weight, with white labels (\GR@i@labelcolour, inner theme).
+\def\GR@sc@colours{%
+  \ifx\GR@o@page\GR@o@kind@standout
+    \mdseries\color{\GR@o@standouttitlecolour}\def\GR@i@labelcolour{white}%
+  \else
+    \color{reportmuted}%
+  \fi}
+\def\GR@sc@emit{%
+  \ifx\GR@slidecites\@empty\else
+    \global\setbox\beamer@footins\vbox{%
+      \hsize\framewidth\textwidth\hsize\columnwidth\hsize\linewidth\hsize
+      \unvbox\beamer@footins
+      \@parboxrestore
+      \color@begingroup
+        \GR@size@caption\selectfont\GR@sc@colours
+        \noindent\rule\z@\footnotesep
+        % (truncate silences its overfull warnings only up to \vsize)
+        \vsize\maxdimen
+        \truncate{\hsize}{\GR@ifbiblatex
+          {\expandafter\GR@i@stripcite\expandafter{\GR@slidecites}}{\GR@sc@printkeys}}%
+        \@finalstrut\strutbox\par
+      \color@endgroup}%
+    \global\let\GR@slidecites\@empty
+  \fi}
+\AddToHook{env/beamer@framepauses/begin}{\global\let\GR@slidecites\@empty}
+\AddToHook{env/beamer@framepauses/end}{\GR@sc@emit}
+\newcommand\printslidebibliography[1][]{%
+  \GR@ifbiblatex{\begingroup
+    % a one-page list is titled just 参考文献; further pages 参考文献 II, III, ...
+    % [t]: a short last page starts under the title like the others (not centred)
+    \setbeamertemplate{frametitle continuation}[from second][\insertcontinuationcountroman]%
+    \frame[allowframebreaks,t]{\frametitle{\GR@refname}\printbibliography[heading=none,#1]}%
+    \endgroup}%
+    {\PackageWarning{beamerthemeGroupReport}{\string\printslidebibliography\space needs
+      biblatex}}}
 
 % ---------------------------------------------------------------- tables
 \newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
-\newcommand{\tableformat}{\fontsize{9.9}{12.4}\selectfont\setlength{\tabcolsep}{4.3pt}\renewcommand{\arraystretch}{1.28}}
+\newcommand{\tableformat}{\GR@size@table\selectfont\setlength{\tabcolsep}{4.3pt}\renewcommand{\arraystretch}{1.28}}
 \setlength{\heavyrulewidth}{0.65pt}
 \setlength{\lightrulewidth}{0.35pt}
 \setlength{\aboverulesep}{0.6ex}

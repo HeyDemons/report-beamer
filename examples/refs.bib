@@ -1,0 +1,164 @@
+% Bibliography shared by the example decks (defense.tex, proposal.tex, english.tex; midterm.tex
+% does not load biblatex). Real, well-known papers only. Checked on 2026-11-28: titles, author
+% order and venues against Semantic Scholar (by arXiv ID), the two DOIs and their pages against
+% Crossref, the GPT-3 pages against the NeurIPS proceedings. Fields that could not be checked
+% (most page ranges, the tail of long author lists) are left out or end in "and others".
+%
+% Conventions for slides (see \slidecite and \figsource in README.md):
+%   - booktitle holds the short venue name (ICLR, NeurIPS, CVPR, NAACL-HLT): the citation strip
+%     prints "[n] Author et al., <shorttitle or title>, <venue> <year>" on one line.
+%   - shorttitle shortens long titles in that strip; the bibliography still prints the title.
+%   - no shorthand field: it would replace the numeric label [n] in style=gb7714-2015.
+
+% ---------------------------------------------------------------- foundations
+@inproceedings{vaswani2017attention,
+  author     = {Ashish Vaswani and Noam Shazeer and Niki Parmar and Jakob Uszkoreit and
+                Llion Jones and Aidan N. Gomez and {\L}ukasz Kaiser and Illia Polosukhin},
+  title      = {Attention Is All You Need},
+  booktitle  = {NeurIPS},
+  year       = {2017},
+  eprint     = {1706.03762},
+  eprinttype = {arXiv}
+}
+
+@inproceedings{he2016resnet,
+  author     = {Kaiming He and Xiangyu Zhang and Shaoqing Ren and Jian Sun},
+  title      = {Deep Residual Learning for Image Recognition},
+  shorttitle = {Deep Residual Learning},
+  booktitle  = {CVPR},
+  year       = {2016},
+  pages      = {770--778},
+  doi        = {10.1109/CVPR.2016.90}
+}
+
+@inproceedings{devlin2019bert,
+  author     = {Jacob Devlin and Ming-Wei Chang and Kenton Lee and Kristina Toutanova},
+  title      = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  shorttitle = {{BERT}},
+  booktitle  = {NAACL-HLT},
+  year       = {2019},
+  pages      = {4171--4186},
+  doi        = {10.18653/v1/N19-1423}
+}
+
+@inproceedings{brown2020gpt3,
+  author     = {Tom B. Brown and Benjamin Mann and Nick Ryder and Melanie Subbiah and
+                Jared Kaplan and Prafulla Dhariwal and Arvind Neelakantan and Pranav Shyam and
+                Girish Sastry and Amanda Askell and others},
+  title      = {Language Models are Few-Shot Learners},
+  booktitle  = {NeurIPS},
+  year       = {2020},
+  pages      = {1877--1901},
+  eprint     = {2005.14165},
+  eprinttype = {arXiv}
+}
+
+@inproceedings{dosovitskiy2021vit,
+  author     = {Alexey Dosovitskiy and Lucas Beyer and Alexander Kolesnikov and
+                Dirk Weissenborn and Xiaohua Zhai and Thomas Unterthiner and Mostafa Dehghani and
+                Matthias Minderer and Georg Heigold and Sylvain Gelly and Jakob Uszkoreit and
+                Neil Houlsby},
+  title      = {An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale},
+  shorttitle = {An Image is Worth 16x16 Words},
+  booktitle  = {ICLR},
+  year       = {2021},
+  eprint     = {2010.11929},
+  eprinttype = {arXiv}
+}
+
+@inproceedings{hu2022lora,
+  author     = {Edward J. Hu and Yelong Shen and Phillip Wallis and Zeyuan Allen-Zhu and
+                Yuanzhi Li and Shean Wang and Lu Wang and Weizhu Chen},
+  title      = {{LoRA}: Low-Rank Adaptation of Large Language Models},
+  shorttitle = {{LoRA}},
+  booktitle  = {ICLR},
+  year       = {2022},
+  eprint     = {2106.09685},
+  eprinttype = {arXiv}
+}
+
+% ---------------------------------------------------------------- LLM reasoning and agents
+@inproceedings{wei2022cot,
+  author     = {Jason Wei and Xuezhi Wang and Dale Schuurmans and Maarten Bosma and others},
+  title      = {Chain-of-Thought Prompting Elicits Reasoning in Large Language Models},
+  shorttitle = {Chain-of-Thought Prompting},
+  booktitle  = {NeurIPS},
+  year       = {2022},
+  eprint     = {2201.11903},
+  eprinttype = {arXiv}
+}
+
+@inproceedings{yao2023react,
+  author     = {Shunyu Yao and Jeffrey Zhao and Dian Yu and Nan Du and Izhak Shafran and
+                Karthik Narasimhan and Yuan Cao},
+  title      = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+  shorttitle = {{ReAct}},
+  booktitle  = {ICLR},
+  year       = {2023},
+  eprint     = {2210.03629},
+  eprinttype = {arXiv}
+}
+
+@inproceedings{yang2024opro,
+  author     = {Chengrun Yang and Xuezhi Wang and Yifeng Lu and Hanxiao Liu and Quoc V. Le and
+                Denny Zhou and Xinyun Chen},
+  title      = {Large Language Models as Optimizers},
+  booktitle  = {ICLR},
+  year       = {2024},
+  eprint     = {2309.03409},
+  eprinttype = {arXiv}
+}
+
+% the arXiv version (its title differs from later versions)
+@online{khattab2023dspy,
+  author     = {Omar Khattab and Arnav Singhvi and Paridhi Maheshwari and Zhiyuan Zhang and
+                others},
+  title      = {{DSPy}: Compiling Declarative Language Model Calls into Self-Improving Pipelines},
+  shorttitle = {{DSPy}},
+  year       = {2023},
+  eprint     = {2310.03714},
+  eprinttype = {arXiv}
+}
+
+@inproceedings{hu2025adas,
+  author     = {Shengran Hu and Cong Lu and Jeff Clune},
+  title      = {Automated Design of Agentic Systems},
+  booktitle  = {ICLR},
+  year       = {2025},
+  eprint     = {2408.08435},
+  eprinttype = {arXiv}
+}
+
+% ---------------------------------------------------------------- code generation and repair
+@online{chen2021codex,
+  author     = {Mark Chen and Jerry Tworek and Heewoo Jun and Qiming Yuan and
+                Henrique Ponde de Oliveira Pinto and Jared Kaplan and others},
+  title      = {Evaluating Large Language Models Trained on Code},
+  shorttitle = {Evaluating {LLMs} Trained on Code},
+  year       = {2021},
+  eprint     = {2107.03374},
+  eprinttype = {arXiv}
+}
+
+@inproceedings{lewis2020rag,
+  author     = {Patrick Lewis and Ethan Perez and Aleksandra Piktus and Fabio Petroni and
+                Vladimir Karpukhin and Naman Goyal and Heinrich K{\"u}ttler and Mike Lewis and
+                Wen-tau Yih and Tim Rockt{\"a}schel and Sebastian Riedel and Douwe Kiela},
+  title      = {Retrieval-Augmented Generation for Knowledge-Intensive {NLP} Tasks},
+  shorttitle = {Retrieval-Augmented Generation},
+  booktitle  = {NeurIPS},
+  year       = {2020},
+  eprint     = {2005.11401},
+  eprinttype = {arXiv}
+}
+
+@inproceedings{jimenez2024swebench,
+  author     = {Carlos E. Jimenez and John Yang and Alexander Wettig and Shunyu Yao and
+                Kexin Pei and Ofir Press and Karthik Narasimhan},
+  title      = {{SWE}-bench: Can Language Models Resolve Real-World {GitHub} Issues?},
+  shorttitle = {{SWE}-bench},
+  booktitle  = {ICLR},
+  year       = {2024},
+  eprint     = {2310.06770},
+  eprinttype = {arXiv}
+}

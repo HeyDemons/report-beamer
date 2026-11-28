@@ -1,0 +1,43 @@
+% !TeX program = xelatex
+% Regression deck for progress=bar on a long talk (tests/check.sh progress41): 45 counted
+% frames, a standout frame, an appendix frame and the closing page. On the first XeLaTeX
+% pass the total frame number is not known yet (1), so the bar length times the frame
+% number must not be computed before it is clamped: from frame 41 on that once overflowed
+% \maxdimen ("Arithmetic overflow") and a fresh build failed.
+% Must give no errors and no "Missing character" warnings.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[progress=bar]{GroupReport}
+
+\title{进度条：45 页的长报告}
+\author{张三}
+\date{2026 年 11 月}
+
+\newcommand\GRframes[1]{%
+  \ifnum#1<45
+    \frame{\frametitle{第 #1 页 Frame #1}进度条的紫色部分是 #1 / 45 的长度。}%
+    \expandafter\GRframes\expandafter{\the\numexpr#1+1\relax}%
+  \fi}
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% frames 2 to 44 (a tail-recursive macro: \loop would be clobbered by beamer's own loops)
+\GRframes{2}
+
+\begin{frame}[standout]
+  强调页没有进度条
+\end{frame}
+
+\begin{frame}{第 45 页 Last frame}
+  最后一页的进度条是满的。
+\end{frame}
+
+\appendix
+\begin{frame}{备用页 Backup}
+  备用页没有进度条，编号为 A1。
+\end{frame}
+
+\closingframe
+\end{document}

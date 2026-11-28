@@ -1,0 +1,421 @@
+% beamerfontthemeGroupReport.sty — fonts, math fonts and font sizes for the GroupReport theme.
+% Loaded by beamerthemeGroupReport.sty (after ctex/xeCJK/fontspec); reads \GR@opt@font,
+% \GR@opt@cjk and \GR@opt@math, and honours the test hook \GroupReportTestFallback.
+%
+%   font=sans (default)  Latin: Source Sans 3 (TeX Live) as main and sans font; its bold is
+%                               Bold next to the heavy CJK bolds (Source Han Sans, Noto Sans
+%                               CJK, FandolHei), Semibold next to the lighter ones.
+%                        Mono:  Source Code Pro (TeX Live).
+%   font=serif           The fonts of GroupReport v1 (v1's exact look, math included, is
+%                        font=serif,math=default). Latin: Times New Roman -> TeX Gyre Termes.
+%                        Mono: Latin Modern Mono (fontspec's default, as v1).
+%   cjk=auto (default)   kai with font=sans, song with font=serif.
+%   cjk=kai              LXGW WenKai GB -> LXGW WenKai (bold: Medium) -> the font files
+%                        LXGWWenKai-Regular.ttf + LXGWWenKai-Medium.ttf -> Kaiti SC -> FandolKai.
+%                        Mono: LXGW WenKai Mono. Emphasis: hei, one weight lighter (Source
+%                        Han Sans SC Normal/Medium -> Noto Sans CJK SC DemiLight/Medium ->
+%                        PingFang SC Light/Medium -> FandolHei).
+%   cjk=hei              Source Han Sans SC -> Noto Sans CJK SC -> PingFang SC -> FandolHei.
+%                        Mono: Sarasa Mono SC. Emphasis: kai (bold emphasis: the body bold).
+%   cjk=song             Songti SC -> Source Han Serif SC -> Noto Serif CJK SC -> FandolSong.
+%                        Mono: the CJK serif itself (regular only, as v1). Emphasis: kai.
+%   math=auto (default)  unicode-math with a matching math font: Lete Sans Math (sans; scaled
+%                        to 0.92 next to Source Sans 3) or TeX Gyre Termes Math (serif).
+%                        \mathrm, \mathbf and operators such as \log use the main text font,
+%                        so they match the body text.
+%                        \boldsymbol and bm's \bm become \symbfit (bold italic letters and
+%                        Greek; digits, operators and delimiters stay regular).
+%   math=default         No unicode-math; beamer's own math font handling: Computer Modern math
+%                        with font=serif (exactly as v1), beamer's sans-serif math with font=sans.
+%
+% A CJK candidate is taken only when both its regular face and a real bold face are installed,
+% so bold Chinese is never synthesised (except for the last-resort FandolKai, which has no
+% bold). The log records every choice in lines starting with
+% "Package beamerfontthemeGroupReport Info".
+%
+% Overleaf: TeX Live has no complete LXGW WenKai. Its lxgw-fonts package ships only the
+% Regular weight of LXGW WenKai GB Lite (no Medium, so no real bold), which the kai chain
+% therefore skips. Upload LXGWWenKai-Regular.ttf and LXGWWenKai-Medium.ttf
+% (github.com/lxgw/LxgwWenKai/releases) into the project, next to the .tex file; they are
+% found by file name and used instead of FandolKai. The log then shows
+% "CJK: LXGWWenKai-Regular.ttf (bold LXGWWenKai-Medium.ttf; ...)".
+%
+% Emphasis: \emph and \textit on Chinese switch to a second CJK family (xeCJK cannot slant
+% CJK, so without it Chinese emphasis would be invisible): kai for hei and song text, a
+% lighter hei for kai text. Latin keeps its italic. See "Emphasis face" below.
+%
+% Punctuation: PunctStyle=CCT (0.7 em, mainland forms) with kai and hei, quanjiao (full em,
+% xeCJK's default, as v1) with song. Override after \usetheme with
+% \xeCJKsetup{PunctStyle=quanjiao} (or kaiming, banjiao, hangmobanjiao, CCT). LXGW WenKai
+% and Kaiti SC bodies take the punctuation glyphs from their (hei) emphasis face, or from
+% FandolKai, whose quotes are full-width. See "Punctuation" below.
+%
+% Size macros: \GR@size@<part> holds \fontsize{size}{baselineskip} (no \selectfont) for each
+% part the other layers typeset; see the end of this file.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerfontthemeGroupReport}[2026/11/28 v2.0.0 GroupReport font theme]
+\mode<presentation>
+
+% ---------------------------------------------------------------- option flags
+\newif\ifGR@serif
+\newif\ifGR@unimath
+\def\GR@tmp{serif}\ifx\GR@opt@font\GR@tmp\GR@seriftrue\fi
+\def\GR@tmp{auto}\ifx\GR@opt@math\GR@tmp\GR@unimathtrue\fi
+
+% font=serif reproduces v1: beamer's serif font theme (structure and text in \rmfamily) and
+% professionalfonts (beamer leaves the math fonts alone, so math=default gives Computer
+% Modern math). font=sans loads neither: with math=auto beamer steps back by itself once
+% unicode-math is loaded; with math=default beamer applies its usual sans-serif math (letters
+% and digits from the text font), i.e. beamer's own default.
+\ifGR@serif
+  \usefonttheme{professionalfonts}
+  \usefonttheme{serif}
+\fi
+
+% ---------------------------------------------------------------- helpers
+% \GR@IfSystemFontTF{<font name>}{<yes>}{<no>}: fontspec's \IfFontExistsTF, except that under
+% the test hook \GroupReportTestFallback every test fails, so only TeX Live fonts are used.
+% Fonts that ship with TeX Live are loaded by file name and never go through this test.
+\newcommand\GR@IfSystemFontTF[3]{%
+  \ifdefined\GroupReportTestFallback
+    \expandafter\@secondoftwo
+  \else
+    \expandafter\@firstoftwo
+  \fi
+  {\IfFontExistsTF{#1}{#2}{#3}}{#3}}
+
+% \GR@tryface<cs regular><cs bold>{<regular face>}{<bold face>}: if <cs regular> is still empty
+% and both faces are installed, store the two names. Once a candidate has matched, later calls
+% do nothing, so a list of \GR@tryface lines is a fallback chain.
+\newcommand\GR@tryface[4]{%
+  \ifx#1\@empty
+    \GR@IfSystemFontTF{#3}{\GR@IfSystemFontTF{#4}{\def#1{#3}\def#2{#4}}{}}{}%
+  \fi}
+
+% \GR@tryfile<cs regular><cs bold>{<regular file>}{<bold file>}: as \GR@tryface, for font files
+% looked up by file name (current directory and TeX tree, not the system font folders). Not
+% affected by \GroupReportTestFallback: a file next to the deck is not a system font.
+\newcommand\GR@tryfile[4]{%
+  \ifx#1\@empty
+    \IfFontExistsTF{#3}{\IfFontExistsTF{#4}{\def#1{#3}\def#2{#4}}{}}{}%
+  \fi}
+
+\newcommand\GR@fontinfo[1]{\PackageInfo{beamerfontthemeGroupReport}{#1}}
+
+% Latin mono for font=sans: Source Code Pro (TeX Live). Called after the main font is set,
+% so that Scale=MatchLowercase matches the x-height of the body text. font=serif keeps v1's
+% Latin Modern Mono, so inline code in existing decks keeps its width.
+\newcommand\GR@setmono{%
+  \normalfont
+  \setmonofont{SourceCodePro}[Extension=.otf, UprightFont=*-Regular, ItalicFont=*-RegularIt,
+    BoldFont=*-Semibold, BoldItalicFont=*-SemiboldIt, Scale=MatchLowercase]}
+
+% ---------------------------------------------------------------- CJK family and face
+% cjk=auto: kai (LXGW WenKai) with font=sans, song with font=serif (v1). The face is chosen
+% here and installed further down, because the Latin bold weight of font=sans follows it.
+\def\GR@kind@hei{hei}\def\GR@kind@kai{kai}\def\GR@kind@song{song}\def\GR@kind@heilight{heilight}
+\def\GR@tmp{auto}
+\ifx\GR@opt@cjk\GR@tmp
+  \ifGR@serif\let\GR@cjkkind\GR@kind@song\else\let\GR@cjkkind\GR@kind@kai\fi
+\else
+  \let\GR@cjkkind\GR@opt@cjk
+\fi
+% \GR@pickcjk{<kind>}<cs regular><cs bold>: run the fallback chain of a CJK family (kai, song,
+% hei, or heilight = hei one weight lighter) and store the first installed pair; both stay
+% empty when nothing is installed.
+\newcommand\GR@pickcjk[3]{%
+  \let#2\@empty \let#3\@empty
+  \edef\GR@pick@kind{#1}%
+  \ifx\GR@pick@kind\GR@kind@kai
+    % LXGW WenKai has no Bold; Medium is its heaviest face and serves as bold. After the
+    % installed fonts, the two font files themselves are accepted, found by file name next
+    % to the deck or in the TeX tree: uploading them into an Overleaf project is enough.
+    \GR@tryface#2#3{LXGW WenKai GB}{LXGW WenKai GB Medium}%
+    \GR@tryface#2#3{LXGW WenKai}{LXGW WenKai Medium}%
+    \GR@tryfile#2#3{LXGWWenKai-Regular.ttf}{LXGWWenKai-Medium.ttf}%
+    \GR@tryface#2#3{Kaiti SC}{Kaiti SC Bold}%
+  \else\ifx\GR@pick@kind\GR@kind@heilight
+    % hei one weight lighter, for the emphasis face next to a kai body (see below).
+    \GR@tryface#2#3{Source Han Sans SC Normal}{Source Han Sans SC Medium}%
+    \GR@tryface#2#3{Noto Sans CJK SC DemiLight}{Noto Sans CJK SC Medium}%
+    \GR@tryface#2#3{PingFang SC Light}{PingFang SC Medium}%
+  \else\ifx\GR@pick@kind\GR@kind@song
+    \GR@tryface#2#3{Songti SC}{Songti SC Bold}%
+    \GR@tryface#2#3{Source Han Serif SC}{Source Han Serif SC Bold}%
+    \GR@tryface#2#3{Noto Serif CJK SC}{Noto Serif CJK SC Bold}%
+  \else
+    \GR@tryface#2#3{Source Han Sans SC}{Source Han Sans SC Bold}%
+    \GR@tryface#2#3{Noto Sans CJK SC}{Noto Sans CJK SC Bold}%
+    \GR@tryface#2#3{PingFang SC}{PingFang SC Semibold}%
+  \fi\fi\fi}
+% \GR@tlcjk{<kind>}<cs regular><cs bold>: the TeX Live face of the family, used when the chain
+% found nothing. FandolKai has no bold face: <cs bold> stays empty and bold is synthesised.
+\newcommand\GR@tlcjk[3]{%
+  \edef\GR@pick@kind{#1}%
+  \ifx\GR@pick@kind\GR@kind@kai
+    \def#2{FandolKai-Regular.otf}\let#3\@empty
+  \else\ifx\GR@pick@kind\GR@kind@song
+    \def#2{FandolSong-Regular.otf}\def#3{FandolSong-Bold.otf}%
+  \else
+    \def#2{FandolHei-Regular.otf}\def#3{FandolHei-Bold.otf}%
+  \fi\fi}
+
+% Body face, or the TeX Live face of the family when nothing is installed.
+\GR@pickcjk\GR@cjkkind\GR@cjk\GR@cjk@bold
+\let\GR@cjk@found\GR@cjk % empty: no installed face (the mono font below needs to know)
+\ifx\GR@cjk\@empty\GR@tlcjk\GR@cjkkind\GR@cjk\GR@cjk@bold\fi
+
+% Emphasis face. xeCJK has no slanted CJK, so \emph and \textit (the italic shape) would
+% print Chinese exactly like the body text. The italic shape therefore gets another family,
+% the way Chinese typesetting marks emphasis: kai in hei or song body text (楷体 is the
+% traditional emphasis and quotation face next to 宋体 and 黑体; it is lighter, so the
+% emphasis does not read as bold), and hei in kai body text (the only common face that
+% differs clearly from a kai body without being bold; song, the other candidate, has thin
+% horizontals that wash out on projectors). Next to LXGW WenKai, whose strokes are light,
+% regular-weight hei reads as a weight change and its Bold inside a bold title as a much
+% heavier word, so kai bodies take hei one weight lighter (Source Han Sans Normal, bold
+% Medium), which matches WenKai Regular and Medium in colour. Latin italic is unchanged;
+% bold italic takes the emphasis family's bold.
+% When the body face is a font file (LXGW WenKai files, Fandol), fontspec looks up every
+% face of the family as a file, so the emphasis face must be a file too: the WenKai files
+% for kai, otherwise the TeX Live face. (A body by name with an emphasis file is fine.)
+\ifx\GR@cjkkind\GR@kind@kai
+  \let\GR@cjkemkind\GR@kind@heilight
+\else
+  \let\GR@cjkemkind\GR@kind@kai
+\fi
+\edef\GR@tmp{\noexpand\in@{.otf}{\GR@cjk}}\GR@tmp
+\ifin@\else\edef\GR@tmp{\noexpand\in@{.ttf}{\GR@cjk}}\GR@tmp\fi
+\ifin@
+  \let\GR@cjkem\@empty \let\GR@cjkem@bold\@empty
+  \ifx\GR@cjkemkind\GR@kind@kai
+    \GR@tryfile\GR@cjkem\GR@cjkem@bold{LXGWWenKai-Regular.ttf}{LXGWWenKai-Medium.ttf}%
+  \fi
+\else
+  \GR@pickcjk\GR@cjkemkind\GR@cjkem\GR@cjkem@bold
+\fi
+\ifx\GR@cjkem\@empty\GR@tlcjk\GR@cjkemkind\GR@cjkem\GR@cjkem@bold\fi
+
+\let\GR@mathscale\@empty % Scale of the math font, if any (set with Source Sans 3 below)
+\ifGR@serif
+% ================================================================ Latin, font=serif (as v1)
+\newcommand\GR@settermes[1]{#1[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,
+  BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}}
+\GR@IfSystemFontTF{Times New Roman}
+  {\setmainfont{Times New Roman}\setsansfont{Times New Roman}%
+   \GR@fontinfo{Latin: Times New Roman}}
+  {\GR@settermes\setmainfont \GR@settermes\setsansfont
+   \GR@fontinfo{Latin: TeX Gyre Termes}}
+\else
+% ================================================================ Latin, font=sans
+% Source Sans 3 from TeX Live, loaded by file name, as both main and sans font so that \textrm,
+% unicode-math's \mathrm and operator names use it too. Its bold matches the CJK bold in
+% stroke weight: Bold next to Source Han Sans / Noto Sans CJK / FandolHei Bold (Adobe's
+% companion faces), Semibold next to the lighter bolds (PingFang SC Semibold, LXGW WenKai
+% Medium, Kaiti, Songti). TeX Gyre Heros stands in on TeX Live installations without it.
+\def\GR@latinbold{Semibold}
+\ifx\GR@cjkkind\GR@kind@hei
+  \def\GR@tmp{PingFang SC}\ifx\GR@cjk\GR@tmp\else\def\GR@latinbold{Bold}\fi
+\fi
+\IfFontExistsTF{SourceSans3-Regular.otf}
+  {\newcommand\GR@setlatin[1]{#1{SourceSans3}[Extension=.otf, UprightFont=*-Regular,
+     ItalicFont=*-RegularIt, BoldFont=*-\GR@latinbold, BoldItalicFont=*-\GR@latinbold It]}%
+   \def\GR@mathscale{0.92}% Lete Sans Math next to Source Sans 3, see "math" below
+   \GR@fontinfo{Latin: Source Sans 3 (bold = \GR@latinbold)}}
+  {\newcommand\GR@setlatin[1]{#1{texgyreheros}[Extension=.otf, UprightFont=*-regular,
+     ItalicFont=*-italic, BoldFont=*-bold, BoldItalicFont=*-bolditalic]}%
+   \PackageWarning{beamerfontthemeGroupReport}{Source Sans 3 not found, using TeX Gyre Heros}}
+\GR@setlatin\setmainfont
+\GR@setlatin\setsansfont
+\GR@setmono
+\fi
+
+% ================================================================ CJK
+% The faces chosen above (body, emphasis).
+% Bold emphasis in hei bodies: the kai emphasis face has no weight that holds its own next to
+% Source Han Sans / Noto Sans CJK / FandolHei Bold (LXGW WenKai Medium is much lighter), so
+% \emph inside \textbf would read as a lighter, de-emphasised word. Bold emphasis therefore
+% stays in the body's bold face (the word is simply bold, like its surroundings; Latin keeps
+% its bold italic), which also keeps bold Chinese real, never synthesised.
+\ifx\GR@cjkkind\GR@kind@hei \let\GR@cjkem@bold\GR@cjk@bold \fi
+% Options for \setCJKmainfont/\setCJKsansfont. A face without bold (FandolKai only) gets a
+% synthesised bold: xeCJK's AutoFakeBold for the body, an explicit FakeBold for the emphasis
+% face (AutoFakeBold would give bold emphasis the body's bold face instead).
+\edef\GR@cjkopts{%
+  \ifx\GR@cjk@bold\@empty AutoFakeBold=2.5,\else BoldFont=\GR@cjk@bold,\fi
+  ItalicFont=\GR@cjkem,%
+  \ifx\GR@cjkem@bold\@empty BoldItalicFont=\GR@cjkem,BoldItalicFeatures={FakeBold=2.5}%
+  \else BoldItalicFont=\GR@cjkem@bold\fi}
+\expandafter\setCJKmainfont\expandafter[\GR@cjkopts]{\GR@cjk}
+\expandafter\setCJKsansfont\expandafter[\GR@cjkopts]{\GR@cjk}
+\GR@fontinfo{CJK: \GR@cjk\space(bold \ifx\GR@cjk@bold\@empty synthesised\else\GR@cjk@bold\fi;
+  emphasis \GR@cjkem, bold \ifx\GR@cjkem@bold\@empty synthesised\else\GR@cjkem@bold\fi)}
+
+% Punctuation. xeCJK's default (and ctex's) is quanjiao: every Chinese punctuation mark takes
+% a full em. Next to Latin words, which slides are full of, that leaves holes of about half an
+% em ("FM：  o3-mini", "Agent （T） 完成"); kaiming and banjiao squeeze ，：；（） to half
+% an em, so they read like ASCII marks glued to the next word ("FM：o3-mini"). CCT sets
+% them at 0.7 em: still the mainland full-width forms in their mainland positions (comma and
+% full stop low left, not centred), with the holes closed. Compared side by side on the real
+% deck with quanjiao, kaiming, hangmobanjiao (quanjiao except at line ends, which ragged-right
+% slide text does not need) and banjiao, CCT was the most even. Song keeps quanjiao: it is the
+% v1 / book look, and decks laid out with v1 keep every line break. Typed spaces between
+% Chinese and Latin stay xeCJK's default (one interword space of the Latin font), which looked
+% right in every case. Override after \usetheme, e.g. \xeCJKsetup{PunctStyle=quanjiao}
+% (or kaiming, banjiao, hangmobanjiao, CCT, plain).
+\ifx\GR@cjkkind\GR@kind@song\else
+  \xeCJKsetup{PunctStyle=CCT}
+\fi
+% Punctuation glyphs of kai bodies. LXGW WenKai and Kaiti SC draw the curly quotes “ ” ‘ ’
+% as narrow proportional glyphs (0.35 and 0.40 em, measured): they look Latin under any
+% PunctStyle, and a closing quote followed by an opening one runs together (“定理”“定义”).
+% These bodies therefore take all CJK punctuation from their emphasis face (the lighter hei
+% chosen above, e.g. Source Han Sans SC Normal / Medium), whose quotes are full-width
+% mainland forms and whose ，。：； match the kai ones in size and position. When that face
+% is FandolHei (WenKai as font files, or no hei installed), whose quotes are wedges that read
+% as doubled single quotes, the punctuation comes from FandolKai instead (curly, full-width,
+% a kai design; its bold is synthesised, as for a FandolKai body). A FandolKai body keeps its
+% own full-width quotes; song (Songti SC has narrow quotes too) is left as in v1, so that v1
+% decks keep their line breaks. Undo with \xeCJKsetup{PunctFamily=false}.
+\let\GR@cjkpunct\@empty
+\ifx\GR@cjkkind\GR@kind@kai
+  \edef\GR@tmp{\noexpand\in@{Fandol}{\GR@cjk}}\GR@tmp
+  \ifin@\else
+    \edef\GR@tmp{\noexpand\in@{Fandol}{\GR@cjkem}}\GR@tmp
+    \ifin@
+      \def\GR@cjkpunct{FandolKai-Regular.otf}%
+      \def\GR@cjkpunctopts{BoldFont=FandolKai-Regular.otf,BoldFeatures={FakeBold=2.5}}%
+    \else
+      \let\GR@cjkpunct\GR@cjkem
+      \edef\GR@cjkpunctopts{\ifx\GR@cjkem@bold\@empty\else BoldFont=\GR@cjkem@bold\fi}%
+    \fi
+  \fi
+\fi
+\ifx\GR@cjkpunct\@empty\else
+  \edef\GR@tmp{\noexpand\setCJKfamilyfont{GRpunct}[\unexpanded\expandafter{\GR@cjkpunctopts}]%
+    {\GR@cjkpunct}}\GR@tmp
+  \xeCJKsetup{PunctFamily=GRpunct}
+\fi
+\GR@fontinfo{CJK punctuation: \ifx\GR@cjkkind\GR@kind@song quanjiao\else CCT\fi
+  \ifx\GR@cjkpunct\@empty\else, glyphs from \GR@cjkpunct\fi}
+
+% CJK mono: kai -> LXGW WenKai Mono; hei -> Sarasa Mono SC (its CJK glyphs are Source Han
+% Sans); otherwise, or when those are missing, the chosen CJK face; FandolFang last. A mono
+% face without its own bold borrows the CJK bold (CJK cells stay one em wide either way);
+% song keeps v1's regular-only CJK mono.
+\let\GR@cjkmono\@empty \let\GR@cjkmono@bold\@empty
+\ifx\GR@cjkkind\GR@kind@kai
+  \GR@IfSystemFontTF{LXGW WenKai Mono}{\def\GR@cjkmono{LXGW WenKai Mono}%
+    \GR@IfSystemFontTF{LXGW WenKai Mono Medium}{\def\GR@cjkmono@bold{LXGW WenKai Mono Medium}}{}}{}
+\else\ifx\GR@cjkkind\GR@kind@hei
+  \GR@IfSystemFontTF{Sarasa Mono SC}{\def\GR@cjkmono{Sarasa Mono SC}%
+    \GR@IfSystemFontTF{Sarasa Mono SC Bold}{\def\GR@cjkmono@bold{Sarasa Mono SC Bold}}{}}{}
+\fi\fi
+\ifx\GR@cjkmono\@empty
+  \ifx\GR@cjk@found\@empty \def\GR@cjkmono{FandolFang-Regular.otf}\else \let\GR@cjkmono\GR@cjk\fi
+\fi
+\ifx\GR@cjkmono@bold\@empty
+  \ifx\GR@cjkkind\GR@kind@song\else
+    \ifx\GR@cjk@found\@empty\else\let\GR@cjkmono@bold\GR@cjk@bold\fi
+  \fi
+\fi
+\ifx\GR@cjkmono@bold\@empty
+  \setCJKmonofont{\GR@cjkmono}
+  \GR@fontinfo{CJK mono: \GR@cjkmono}
+\else
+  \setCJKmonofont[BoldFont=\GR@cjkmono@bold]{\GR@cjkmono}
+  \GR@fontinfo{CJK mono: \GR@cjkmono\space (bold \GR@cjkmono@bold)}
+\fi
+
+% ---------------------------------------------------------------- math
+% Both math fonts ship with recent TeX Live releases. If one is missing,
+% unicode-math keeps its default, Latin Modern Math.
+% No bold math version is declared: each further \setmathfont costs ~0.3 s per XeLaTeX pass
+% (measured), and slides rarely use \boldmath (beamer's bold titles leave math alone). So
+% \boldmath gives regular-weight math plus "Font shape ... undefined" warnings. A deck that
+% needs it adds, after \usetheme:
+%   \setmathfont{LeteSansMath-Bold.otf}[version=bold,Scale=0.92]
+% Size: Lete Sans Math is drawn larger than Source Sans 3 (capital H 716 vs 656 units, digits
+% 724 vs 650), so inline math and pgfplots tick labels (math mode) looked a size too big. Its
+% OS/2 cap height (662) is wrong, so fontspec's Scale=MatchUppercase changes nothing; with
+% Source Sans 3 the math font is scaled by 0.92 (the ratio of the H heights) instead. Next to
+% TeX Gyre Heros (the stand-in without Source Sans 3; H height 729, measured) and with Termes
+% Math the math font keeps Scale 1.
+% Under unicode-math, amsmath's \boldsymbol gives regular weight whether or not the bold
+% version is declared, and bm's \bm fails ("Extended mathchar used as mathchar"). Both are
+% therefore mapped to \symbfit at \begin{document} (bm defines \boldsymbol as \bm, so either
+% loading order works). \symbf{x} gives upright bold.
+\ifGR@unimath
+  \AtBeginDocument{%
+    \DeclareRobustCommand\boldsymbol[1]{\symbfit{#1}}%
+    \@ifpackageloaded{bm}{%
+      \DeclareRobustCommand\bm[1]{\symbfit{#1}}%
+      \GR@fontinfo{bm: \string\bm\space mapped to \string\symbfit\space (unicode-math)}}{}}
+  \RequirePackage{unicode-math}
+  \ifGR@serif
+    \def\GR@mathfont{texgyretermes-math.otf}
+  \else
+    \def\GR@mathfont{LeteSansMath.otf}
+  \fi
+  \IfFontExistsTF{\GR@mathfont}
+    {\ifx\GR@mathscale\@empty
+       \setmathfont{\GR@mathfont}%
+     \else
+       \expandafter\setmathfont\expandafter{\GR@mathfont}[Scale=\GR@mathscale]%
+     \fi
+     \GR@fontinfo{math: \GR@mathfont\ifx\GR@mathscale\@empty\else\space(Scale=\GR@mathscale)\fi}}
+    {\PackageWarning{beamerfontthemeGroupReport}{\GR@mathfont\space not found, using Latin Modern Math}}
+\fi
+
+% ---------------------------------------------------------------- sizes
+% Each macro holds \fontsize{size}{baselineskip}; \selectfont is added where it is used.
+% The first group keeps the v1 values, which existing decks are laid out with; do not change
+% them for font=serif.
+\def\GR@size@frametitle{\fontsize{13.4}{15.4}}
+\def\GR@size@title{\fontsize{20}{23}}
+\def\GR@size@papertitle{\fontsize{18}{21}}
+\def\GR@size@papervenue{\fontsize{12}{15}}
+\def\GR@size@paperline{\fontsize{10}{13}}
+\def\GR@size@lead{\fontsize{11.2}{14.8}}
+\def\GR@size@detail{\fontsize{9.3}{12.3}}
+\def\GR@size@takeaway{\fontsize{10.6}{14.1}}
+\def\GR@size@labelrow{\fontsize{9.6}{12.4}}
+\def\GR@size@table{\fontsize{9.9}{12.4}}
+\def\GR@size@numdisc{\fontsize{8.2}{8.2}}
+\def\GR@size@pagenumber{\fontsize{6.5}{7.3}}
+% Structure pages and frame parts (new in v2). The cover title (20 pt) is the largest
+% heading; the section title matches the paper divider (18 pt), the closing line is larger
+% (24 pt) as a one-word page. Subtitle 0.6 of the title; the section number is a large
+% numeral (40 pt). Footline text matches the page number, the transition line matches the
+% real deck's own footline (9/11).
+\def\GR@size@subtitle{\fontsize{12}{15}}
+\def\GR@size@author{\fontsize{11}{14}}
+\def\GR@size@framesubtitle{\fontsize{9.5}{11.5}}
+\def\GR@size@sectiontitle{\fontsize{18}{22}}
+\def\GR@size@sectionnumber{\fontsize{40}{40}}
+\def\GR@size@closing{\fontsize{24}{28}}
+\def\GR@size@closingsub{\fontsize{12}{15}}
+\def\GR@size@footline{\fontsize{6.5}{7.3}}
+\def\GR@size@transition{\fontsize{9}{11}}
+\def\GR@size@caption{\fontsize{8.6}{10.6}}
+\def\GR@size@code{\fontsize{8.4}{10.4}}
+\def\GR@size@standout{\fontsize{22}{26}}
+% Per-family adjustments: none at present, font=sans uses the same values. Measured at 10 pt,
+% Source Sans 3 sets Latin text ~2% wider than Times New Roman (Semibold ~1.5% narrower than
+% Times Bold), has a 9% larger x-height (4.86 vs 4.47 pt) and the same cap height (6.6 pt);
+% CJK glyphs are one em wide in every CJK font. So at equal nominal size Source Sans already
+% reads slightly larger, the frame title keeps its position relative to the rule, and the
+% real deck's manual \\ line breaks and table cells still fit (checked page by page against
+% the v1 renders). Overrides would go here, e.g.
+%   \ifGR@serif\else\def\GR@size@lead{\fontsize{11}{14.6}}\fi
+
+% ---------------------------------------------------------------- beamer fonts
+% Headings are bold (see the Latin bold weight above). The outer/inner themes may also use the size
+% macros directly; these settings cover beamer's own templates.
+\setbeamerfont{frametitle}{size=\GR@size@frametitle,series=\bfseries}
+\setbeamerfont{title}{size=\GR@size@title,series=\bfseries}
+\setbeamerfont{subtitle}{size=\GR@size@subtitle}
+\setbeamerfont{framesubtitle}{size=\GR@size@framesubtitle}
+\setbeamerfont{section title}{size=\GR@size@sectiontitle,series=\bfseries}
+\setbeamerfont{caption}{size=\GR@size@caption}
+\mode<all>

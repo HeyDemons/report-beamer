@@ -2,12 +2,39 @@
 % 组会报告模板：复制本文件为 main.tex，逐页替换内容即可。
 % 每一页都是一种常用版式；用不到的页直接删掉。
 % 图片占位用 mwe 宏包自带的 example-image-*，换成你从论文 PDF 裁出的图表即可。
+%
+% 主题选项（写在 \usetheme 的方括号里，逗号分隔；都可以省略，第一个值是默认值）：
+%   \usetheme[font=serif,footline=info]{GroupReport}
+%   font=sans|serif            西文。sans：Source Sans 3；serif：v1 的 Times New Roman
+%   cjk=auto|kai|hei|song      中文。auto：sans 配霞鹜文楷、serif 配宋体；kai 文楷，hei 思源黑体，song 宋体
+%   math=auto|default          auto：unicode-math，数学字体与正文一致；default：不加载 unicode-math
+%   lang=zh|en                 图表、定理名称和结束页默认文字的语言
+%   sectionpage=false|true     true：每个 \section 前自动插入一页章节页
+%   footline=number|info|none  右下角页码 n / N | 左侧再加“作者 · 短标题” | 不显示
+%   logo=emblem|none           左上角南京大学校徽；none 不画校徽，编译更快，适合打草稿
+%   department=none|cs|software|ai|dii|eng|physics|chem
+%                              封面和结束页的校徽校名之后再加院系标志
+%   progress=none|bar          标题紫线下方的细进度条
+%   covered=invisible|transparent  \pause 之后尚未出现的内容：隐藏 | 浅色预览
+%   notes=hide|show|right      \note 讲稿：不显示 | 单独成页 | 放在右半边（配合 pdfpc 等演讲工具）
+%   contrast=normal|high       high：文字和线条更深，适合褪色的投影仪
+% v1 的外观（Times New Roman + 宋体，Computer Modern 数学字体）：
+%   \usetheme[font=serif,math=default]{GroupReport}
 \documentclass[aspectratio=169,10pt]{beamer}
 \usetheme{GroupReport}
 \usepackage{amsmath}
 \graphicspath{{assets/}}
 
-\title{报告题目\\Subtitle in English}
+% 用 biblatex 管理文献时（需要 biber，latexmk 会自动运行），取消下面两行的注释：
+%   \usepackage[style=authoryear,backend=biber]{biblatex}   % 中文文献可用 style=gb7714-2015
+%   \addbibresource{refs.bib}
+% 之后可以用 \slidecite{key} 在页面底部列出本页引用，用 \figsource[key]{Fig.~1} 写图片来源，
+% 用 \printslidebibliography 生成参考文献页（见“结果图”和“参考文献”两页的注释）。
+
+% 封面信息。副标题单独写在 \subtitle 里，不要在 \title 里用 \\ 换行。
+% footline=info 会在页脚显示“作者 · 标题”，标题较长时给一个短标题：\title[短标题]{完整标题}
+\title{报告题目}
+\subtitle{Subtitle in English}
 \author{汇报人}
 \institute{实验室 / 课题组}
 \date{2026 年 11 月}
@@ -15,12 +42,15 @@
 \begin{document}
 
 % ---------------------------------------------------------------- 封面
+% 左上角是校徽和“南京大学”书法字（lang=en 时为 NANJING UNIVERSITY），右侧是浅色校徽水印。
+% 标题很长时，标题块会自动下移；放不下时校名会收起，只留角上的小校徽。
 \begin{frame}[plain]
   \titlepage
 \end{frame}
 
 % ---------------------------------------------------------------- 论文总览
 % 一页交代今天讲哪几篇、它们之间的关系。每篇只写核心方法，不写它要解决的问题。
+% 讲的内容较多时，可以在这之前加一页目录：\begin{frame}{Outline}\tableofcontents\end{frame}
 \begin{frame}{Selected Papers}
   \begin{columns}[t,onlytextwidth]
     \begin{column}{.31\textwidth}\centering
@@ -43,6 +73,11 @@
 
 % ---------------------------------------------------------------- 论文分隔页
 % 第三个参数可选：用一句话写这篇论文的方法。
+% \section 只用于目录和 PDF 书签；论文报告用 \papertitle 这一页作分隔，所以默认不加章节页。
+% 选项 sectionpage=true 适合没有论文分隔页的报告：每个 \section 前自动插入一页章节页
+% （在本模板里，它会出现在 \papertitle 页和“总结”之前）。
+% 只想在个别地方加章节页时，不开这个选项，在 \section{...} 之后手动写一页：
+%   \begin{frame}[plain]\sectionpage\end{frame}
 \section{Paper A}
 \begin{frame}
   \papertitle{Full Title of Paper A}{ICLR 2025}[一句话描述这篇论文的方法]
@@ -66,9 +101,12 @@
 
 % ---------------------------------------------------------------- 方法图 + 说明
 % 图下每条说明一行，只描述图中能看到的内容。
+% 方法图要自己画时，可用主题的 TikZ 样式 report fixed / report edit / report flow，见 README。
+% \figsource 在图片右下方写一行灰色小字的来源，右端与图片右边缘对齐。
 \begin{frame}{Paper A: Method Overview}
   \centering
-  \includegraphics[width=\linewidth,height=52mm,keepaspectratio]{example-image-16x9}\par
+  \includegraphics[width=\linewidth,height=48mm,keepaspectratio]{example-image-16x9}\par
+  \figsource{来源：Paper A, Fig.~1}
   \raggedright
   \labelrow[6.2em]{第一步}{描述图中第一个模块做什么。}
   \labelrow[6.2em]{第二步}{描述图中第二个模块做什么。}
@@ -96,6 +134,7 @@
 
 % ---------------------------------------------------------------- 结果图 + 结论
 % 图下结论必须能从本页图表直接读出；图中没有的数字、显著性检验放在 % 注释里，留作 Q&A。
+% \figlegend 的颜色要与图中曲线一致；自己用 matplotlib 画图时，可用 README 里的主题配色。
 \begin{frame}{Paper A: Main Results}
   \centering
   \includegraphics[width=\linewidth,height=46mm,keepaspectratio]{example-image-16x9}\par
@@ -106,9 +145,12 @@
   \labelrow[6.2em]{主要结果}{一行结论，附关键数字：A 从 20\% 升至 50\%。}
   \labelrow[6.2em]{对照}{一行结论：与 baseline 或消融相比如何。}
   % 来源：Paper A Fig. 2。图中没有的数字与检验写在这里。
+  % 用 biblatex 时，写 \slidecite{paperA} 会在页面底部显示一行简短引用（作者、题名、会议 年份）。
 \end{frame}
 
 % ---------------------------------------------------------------- 左图右文
+% 一篇论文讲完、下一页换话题时，可以在这一页里写 \transition{下一篇：Paper B}，
+% 页码左侧会显示紫色的“→ 下一篇：Paper B”，只出现在这一页。
 \begin{frame}{Paper A: Case Study}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{.58\textwidth}
@@ -142,6 +184,10 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 开放问题
+% 想把一句话单独拿出来强调时，可以用一页强调页（紫色满版、白色大字，不计入总页数）：
+%   \begin{frame}[standout]
+%     一句话的核心结论
+%   \end{frame}
 \begin{frame}{Open Problems}
   \point{1}{Question One}{用一个问句写出尚未解决的问题？}
   \vspace{3.2mm}
@@ -153,6 +199,8 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 参考文献
+% 用 biblatex 时，这一页可以换成一行 \printslidebibliography（标题为“参考文献”，
+% 一页放不下时自动续页）。
 \begin{frame}{References}
   \key{Author One, Author Two.}\par
   \detail{\href{https://arxiv.org/abs/0000.00000}{Title of Paper A}. ICLR~2025.\hspace{.6em}\fm{arXiv:0000.00000}}
@@ -161,5 +209,17 @@
   \key{Author Three et al.}\par
   \detail{\href{https://arxiv.org/abs/0000.00000}{Title of Paper B}. ICLR~2026.\hspace{.6em}\fm{arXiv:0000.00000}}
 \end{frame}
+
+% ---------------------------------------------------------------- 结束页
+% \closingframe 生成完整的一页，不计入总页数。默认文字为“谢谢 / 敬请批评指正”
+% （lang=en 时为 Thank you / Questions and discussion）；也可以自己写：
+%   \closingframe[谢谢][欢迎提问与讨论]      第二个参数留空 [] 则不显示副标题
+\closingframe
+
+% 备用页（Q&A 时才翻到的细节）放在 \appendix 之后：页码显示为 A1、A2，不计入总页数。
+% \appendix
+% \begin{frame}{Backup: Ablation Details}
+%   ...
+% \end{frame}
 
 \end{document}

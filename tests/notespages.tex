@@ -1,0 +1,40 @@
+% !TeX program = xelatex
+% Regression deck for notes pages (tests/check.sh notespages): a normal frame, an untitled
+% and a titled standout frame and the closing page, each with \note, under notes=show
+% (override with \GRtestoptions, e.g. -usepretex='\def\GRtestoptions{notes=right}').
+% Notes pages of frames with neither a number nor a title (untitled standout, closing page)
+% have no header line and no hairline; the titled standout frame shows its title, no number.
+% Must give no errors and no "Missing character" warnings.
+\providecommand\GRtestoptions{notes=show}
+\documentclass[aspectratio=169,10pt]{beamer}
+\expandafter\usetheme\expandafter[\GRtestoptions]{GroupReport}
+
+\title{讲稿页}
+\author{张三}
+\date{2026 年 11 月}
+
+\begin{document}
+
+\begin{frame}{Normal frame}
+  正文。
+  \note{普通页的讲稿：页码、标题、细线，然后是讲稿。}
+\end{frame}
+
+\begin{frame}[standout]
+  Questions?
+  \note{无标题强调页的讲稿：没有页码和标题，也没有细线。}
+\end{frame}
+
+\begin{frame}[standout]{A frame title on a standout frame}
+  Key message
+  \note{有标题的强调页：显示标题，不显示页码。}
+\end{frame}
+
+\begin{frame}[plain,noframenumbering]
+  An unnumbered plain frame without a title.
+  \note{不计页码、没有标题的普通页：同样没有页眉。}
+\end{frame}
+
+\closingframe
+\note{结束页的讲稿。}
+\end{document}

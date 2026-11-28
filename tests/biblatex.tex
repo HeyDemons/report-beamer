@@ -1,0 +1,88 @@
+% !TeX program = xelatex
+% Regression deck for the biblatex integration (tests/check.sh biblatex and biblatex-gb):
+% \cite and friends, \figsource with and without a key (centred figure, column, empty text),
+% \slidecite (several keys, repeated keys, an overlay, together with a footnote and a
+% \transition, a strip too long for one line, a full frame, a standout frame), \printbibliography in a frame
+% and \printslidebibliography. latexmk runs biber on tests/refs.bib.
+% Must give no errors and no "Missing character" warnings.
+%
+% The biblatex style comes from \GRbibstyle (default authoryear), theme options from
+% \GRtestoptions, e.g.
+%   latexmk -xelatex -usepretex='\def\GRbibstyle{gb7714-2015}' tests/biblatex.tex
+\providecommand\GRtestoptions{}
+\providecommand\GRbibstyle{authoryear}
+\documentclass[aspectratio=169,10pt]{beamer}
+\expandafter\usetheme\expandafter[\GRtestoptions]{GroupReport}
+\edef\GRtmp{\noexpand\usepackage[style=\GRbibstyle,backend=biber]{biblatex}}\GRtmp
+\addbibresource{refs.bib}
+
+\title{biblatex 回归测试}
+\subtitle{\textbackslash cite, \textbackslash slidecite, \textbackslash figsource}
+\author{张三}
+\institute{南京大学 计算机学院}
+\date{2026 年 11 月}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Figure sources}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{.48\textwidth}
+      \begin{figure}
+        \includegraphics[width=.7\linewidth,height=30mm]{example-image-a}
+        \figsource[hu2025adas]{Fig.~3}
+      \end{figure}
+      \figsource{来源：作者绘制}
+    \end{column}
+    \begin{column}{.48\textwidth}
+      \includegraphics[width=\linewidth,height=26mm]{example-image-b}
+      \figsource[zhang2025dgm]{}
+      \figsource[wang2024cn]{图 2}
+    \end{column}
+  \end{columns}
+  正文引用：\cite{smith2023two}，\textcite{hu2025adas}，\parencite{wang2024cn}。
+\end{frame}
+
+\begin{frame}{Slide citations with an overlay}
+  \begin{itemize}
+    \item ADAS 搜索整个 agent 的代码\slidecite{hu2025adas}。
+    \item DGM 修改自身代码\slidecite{zhang2025dgm,hu2025adas}\footnote{脚注与引用条同时出现。}
+    \pause
+    \item 中文文献\slidecite{wang2024cn}，正文引用 \cite{smith2023two}。
+  \end{itemize}
+  \transition{下一页：截断}
+\end{frame}
+
+\begin{frame}{A strip longer than one line}
+  五条引用，超出一行时以省略号截断。
+  \slidecite{hu2025adas, zhang2025dgm, zhang2026hyper, wang2024cn, smith2023two}
+\end{frame}
+
+\begin{frame}{A full frame with a strip}
+  \begin{itemize}
+    \item 第一行：正文填满整页时，引用条不与正文重叠。
+    \item 第二行：Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+    \item 第三行：Sed do eiusmod tempor incididunt ut labore et dolore.
+    \item 第四行：Ut enim ad minim veniam, quis nostrud exercitation.
+    \item 第五行：Duis aute irure dolor in reprehenderit in voluptate.
+    \item 第六行：Excepteur sint occaecat cupidatat non proident.
+    \item 第七行：最后一行。
+  \end{itemize}
+  \slidecite{zhang2026hyper}
+\end{frame}
+
+% the strip on a purple standout page: regular weight, light text, white labels
+\begin{frame}[standout]
+  强调页上的引用\slidecite{hu2025adas,zhang2025dgm}
+\end{frame}
+
+\begin{frame}[allowframebreaks]{参考文献（\textbackslash printbibliography）}
+  \printbibliography[heading=none]
+\end{frame}
+
+\printslidebibliography
+
+\end{document}
