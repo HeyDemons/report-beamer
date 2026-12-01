@@ -40,6 +40,7 @@
 %   \papertitle{title}{venue}[one-line method]   paper divider slide
 %   \point{n}{heading}{text}                      numbered point (motivation, open problems)
 %   \labelrow[width]{label}{text}                 label + text row (conclusions under a figure)
+%   \setlabelrowwidth{width}                       default label width of \labelrow (5.3em)
 %   \lead{text}  \detail{text}  \takeaway{text}   body text sizes
 %   \key{text}  \fm{text}                         purple bold / muted secondary text
 %   \figlegend{HEX}{label}                        coloured legend line matching a figure
@@ -108,10 +109,30 @@
 \newcommand{\takeaway}[1]{\par\vspace{2.5mm}\noindent{\GR@size@takeaway\selectfont\color{reportpurple}\bfseries #1\par}}
 
 % Label + text row. Wrapped or manually broken lines start under the text, not the label.
-\newcommand{\labelrow}[3][5.3em]{%
+% The label column is [width] wide, by default \GR@labelrow@w (5.3em, in the label font);
+% \setlabelrowwidth{6.4em} changes the default for the rest of the deck, so that every
+% \labelrow lines its text up at the same place. A label that would reach the text (less
+% than 0.4em left) gets a column 0.8em wider than itself, with a warning, instead of being
+% printed over the text. The text ends with \par rather than a trailing strut, so xeCJK's
+% CheckSingle (set in the font theme) can see the paragraph end; the strut depth is put
+% back as a skip, so the row spacing is unchanged.
+\def\GR@labelrow@w{5.3em}
+\newcommand{\setlabelrowwidth}[1]{\def\GR@labelrow@w{#1}}
+\newlength\GR@lr@box
+\newlength\GR@lr@lab
+\newcommand{\labelrow}[3][\GR@labelrow@w]{%
   \par\vspace{.9mm}{\GR@size@labelrow\selectfont
-  \noindent\makebox[#1][l]{\strut\key{#2}}%
-  \parbox[t]{\dimexpr\linewidth-#1\relax}{\raggedright\strut#3\strut}\par}}
+  \setlength\GR@lr@box{#1}%
+  \settowidth\GR@lr@lab{\key{#2}}%
+  \ifdim\GR@lr@lab>\dimexpr\GR@lr@box-.4em\relax
+    \PackageWarning{beamerthemeGroupReport}{\string\labelrow\space label wider than
+      its column (\the\GR@lr@lab\space of \the\GR@lr@box);\MessageBreak the column was
+      widened. Give a wider [width] or \string\setlabelrowwidth}%
+    \setlength\GR@lr@box{\dimexpr\GR@lr@lab+.8em\relax}%
+  \fi
+  \noindent\makebox[\GR@lr@box][l]{\strut\key{#2}}%
+  \parbox[t]{\dimexpr\linewidth-\GR@lr@box\relax}{\raggedright\strut#3\par
+    \ifdim\prevdepth<\dp\strutbox\vskip\dimexpr\dp\strutbox-\prevdepth\relax\fi}\par}}
 
 % Numbered point: a purple disc, a heading and its explanation.
 \newcommand{\numdisc}[1]{\tikz[baseline=(n.base)]\node[circle,fill=reportpurple,text=white,

@@ -35,6 +35,15 @@
   \transition{下一页讲实验结果和消融分析，以及更多的细节}
 \end{frame}
 
+\begin{frame}{Label rows: long labels and orphans}
+  \labelrow{很长很长的标签}{标签比默认宽度长：标签栏应自动加宽，正文不被压住，日志里有一条警告。}
+  \labelrow[7.2em]{段末孤字}{whisper\_streaming 结束时会把待确认的词全部提交（flush）；不 flush 才接近论文。}
+  \setlabelrowwidth{6.4em}
+  \labelrow{统一宽度}{\texttt{\textbackslash setlabelrowwidth} 之后，没有写宽度的标签行从同一位置开始。}
+  \labelrow{gy}{带降部的字母 gy，检查行距。}
+  \labelrow{下一行}{与上一行的间距应与以前相同。}
+\end{frame}
+
 \begin{frame}{Bold math}
   $\bm{x}\quad \bm\theta\quad \boldsymbol{W}\quad \nabla_{\bm\theta}\mathcal{L}$
 \end{frame}
