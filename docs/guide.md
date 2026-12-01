@@ -144,6 +144,7 @@ Package beamerfontthemeGroupReport Info: CJK mono: LXGW WenKai Mono (bold LXGW W
 
 - **强调**：中文字体没有斜体，xeCJK 也不能把中文变斜，所以 `\emph` 和 `\textit` 对中文改用另一款中文字体（上表“强调”一列）：黑体和宋体正文用楷体（楷体是传统的强调和引文字体，比正文轻，不会被看成粗体）；楷体正文用细一级的黑体（与文楷的 Regular / Medium 粗细相当）。西文仍是斜体。粗体里的强调：楷体和宋体正文用强调字体的粗体；黑体正文仍用黑体的粗体，因为文楷最粗的 Medium 比思源黑体 Bold 轻得多，放在粗体里反而像是减弱，又不想用程序加粗。所以黑体正文中粗体里的中文强调看不出来，需要时用 `\key` 或 `\alert`。
 - **标点**：`cjk=kai` 和 `cjk=hei` 用 xeCJK 的 `PunctStyle=CCT`：逗号、冒号、括号等占 0.7 个字宽，仍是大陆规范的全角字形和位置，只是和西文相邻时不再留出半个字的空（“GPU：T4-16G”）。霞鹜文楷和楷体 Kaiti SC 的弯引号 “ ” ‘ ’ 是窄的西文式字形，前后两个引号会挤成一团（“定理”“定义”），所以这两种楷体正文的全部中文标点改用强调字体（细一级的黑体）的字形，引号是全角的；强调字体是 FandolHei 时（例如只上传了文楷字体文件），改用 FandolKai 的标点。FandolKai 正文自带全角引号，不受影响。不想要时写 `\xeCJKsetup{PunctFamily=false}`。`cjk=song` 保持 xeCJK 默认的 `quanjiao`（每个标点占一个字宽），与 v1 相同，v1 排好的报告不会改变断行。中文与西文之间手动敲的空格保持 xeCJK 的默认宽度。
+- **段末孤字**：开启了 xeCJK 的 `CheckSingle`，段落最后一行不会只剩一个汉字（连同其后的标点）：“……才接近论 / 文。”会排成“……才接近 / 论文。”。只有原本会出现孤字的段落改变断行。不想要时写 `\xeCJKsetup{CheckSingle=false}`。
 - **改成别的样式**：在 `\usetheme` 之后写，例如
   ```latex
   \xeCJKsetup{PunctStyle=quanjiao}   % 也可以是 kaiming、banjiao、hangmobanjiao、CCT
@@ -315,7 +316,8 @@ mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
 | `\papertitle{题名}{会议 年份}[一句话方法]` | 论文分隔页，第三个参数可选 |
 | `\point{n}{标题}{正文}` | 带紫色圆形序号的要点，用于 Motivation 和开放问题 |
 | `\numdisc{n}` | 单独的紫色圆形序号（`\point` 和目录用的就是它） |
-| `\labelrow[标签宽度]{标签}{正文}` | 左侧紫色标签 + 右侧正文；换行后正文对齐，默认宽度 5.3em |
+| `\labelrow[标签宽度]{标签}{正文}` | 左侧紫色标签 + 右侧正文；换行后正文对齐，默认宽度 5.3em。标签比宽度还长时，标签栏自动加宽（并在 `.log` 里警告），不会压住正文 |
+| `\setlabelrowwidth{宽度}` | 修改之后所有 `\labelrow` 的默认标签宽度，让整份报告的正文从同一位置开始，例如 `\setlabelrowwidth{5.6em}` |
 | `\lead{…}` | 引导句，11.2pt |
 | `\detail{…}` | 正文，9.3pt |
 | `\takeaway{…}` | 紫色加粗的一句总结 |
@@ -373,7 +375,8 @@ mpl.rcParams['axes.prop_cycle'] = cycler(color=['#630360', '#E21956', '#3677BC',
 这些约定来自实际报告的反复修改，模板中的示例页都按此写成。
 
 - 页面标题用英文；正文以中文为主，论文术语保留英文（backbone、fine-tuning、validation set）。
-- 每页只讲一件事；每条结论一行，用 `\\` 手动断行，避免行末只剩一两个字。
+- 每页只讲一件事；每条结论一行，用 `\\` 手动断行，避免行末只剩一两个字。括号里的内容不要被拆到两行：写不下时改写句子，或者在括号前用 `\\` 断行。
+- 同一份报告的 `\labelrow` 用同一个标签宽度（在导言区写 `\setlabelrowwidth{5.6em}`），翻页时正文的起点不会跳动；标签控制在四个汉字以内。
 - 图表下方的结论必须能从本页图表直接读出。图中没有的数字、显著性检验和附录细节写在 `%` 注释里，留作 Q&A。
 - 页面上不放灰色小字或补充说明（`\figsource` 的来源行和 `\slidecite` 的引用条除外）。
 - 论文分隔页和总览页只写方法，不写它要解决的问题；问题放在 Motivation。

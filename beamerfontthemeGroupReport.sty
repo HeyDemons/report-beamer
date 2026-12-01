@@ -266,6 +266,12 @@
 \ifx\GR@cjkkind\GR@kind@song\else
   \xeCJKsetup{PunctStyle=CCT}
 \fi
+% No paragraph ends with a lone character: xeCJK's CheckSingle moves the character before it
+% down as well ("……才接近论 / 文。" becomes "……才接近 / 论文。"). Ragged-right slide text
+% otherwise leaves such orphans whenever a line is a character too long. Only paragraphs
+% that would end with a single CJK character (plus punctuation) change. Undo with
+% \xeCJKsetup{CheckSingle=false}.
+\xeCJKsetup{CheckSingle=true}
 % Punctuation glyphs of kai bodies. LXGW WenKai and Kaiti SC draw the curly quotes “ ” ‘ ’
 % as narrow proportional glyphs (0.35 and 0.40 em, measured): they look Latin under any
 % PunctStyle, and a closing quote followed by an opening one runs together (“定理”“定义”).

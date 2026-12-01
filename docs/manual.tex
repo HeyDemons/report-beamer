@@ -500,7 +500,7 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
 \detail{正文，9.3pt。\fm{次要信息}}
 \takeaway{一句话总结，紫色加粗。}
 \end{lstlisting}
-      \detail{\cs{labelrow}\code{[标签宽度]}，默认 5.3em；换行后正文对齐。\cs{numdisc}\code{\{n\}} 是单独的圆形序号。}
+      \detail{\cs{labelrow}\code{[标签宽度]}，默认 5.3em，\cs{setlabelrowwidth} 可统一修改；换行后正文对齐。\cs{numdisc}\code{\{n\}} 是单独的圆形序号。}
     \end{column}
     \begin{column}{.46\textwidth}
       \point{1}{Problem：现有方法的局限}{用一个例子说明困难在哪里。}
@@ -659,7 +659,7 @@ tlmgr install biblatex biber biblatex-gb7714-2015   # 只在用 biblatex 时
       {\fontsize{10.5}{14}\selectfont 正文里的\emph{强调}与 \emph{emphasis}；\textbf{粗体里的\emph{强调}}\par}
       \vspace{2.5mm}
       \key{标点}\par
-      \detail{kai 和 hei 用 CCT：标点占 0.7 字宽，仍是大陆的全角字形和位置，与西文相邻时不留大空；song 保持 v1 的 quanjiao（全角）。文楷和 Kaiti SC 的引号是窄的西文式字形，所以标点取自强调字体或 FandolKai，引号为全角（\code{PunctFamily=false} 可改回）。}
+      \detail{kai 和 hei 用 CCT：标点占 0.7 字宽，仍是大陆的全角字形和位置，与西文相邻时不留大空；song 保持 v1 的 quanjiao（全角）。文楷和 Kaiti SC 的引号是窄的西文式字形，所以标点取自强调字体或 FandolKai，引号为全角（\code{PunctFamily=false} 可改回）。段末不留孤字（\code{CheckSingle}）。}
     \end{column}
     \begin{column}{.46\textwidth}
       \key{同一句话，不同的 PunctStyle}\par\vspace{1mm}
