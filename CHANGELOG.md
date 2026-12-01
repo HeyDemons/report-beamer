@@ -13,7 +13,7 @@
 ### 修复
 
 - `\labelrow` 的标签比标签宽度还长时，会压在正文上；现在标签栏自动加宽到标签宽度加 0.8em，并在 `.log` 中给出警告。
-- 中文段落最后一行可能只剩一个字（如“……才接近论 / 文。”）。字体主题开启 xeCJK 的 `CheckSingle`，这类段落把前一个字一起移到下一行；其他段落的断行不变。`\labelrow` 的正文末尾不再放 `\strut`（它会让 `CheckSingle` 失效），改用等高的竖直间距，行距不变。用 `\xeCJKsetup{CheckSingle=false}` 可恢复原来的断行。
+- 中文段落最后一行可能只剩一个字（如“……才接近论 / 文。”）。`cjk=kai` 和 `cjk=hei` 开启 xeCJK 的 `CheckSingle`（`cjk=song` 保持 v1 的断行），这类段落把前一个字一起移到下一行；其他段落的断行不变。`\labelrow` 的正文末尾不再放 `\strut`（它会让 `CheckSingle` 失效），改用等高的竖直间距，行距不变。用 `\xeCJKsetup{CheckSingle=false}` 可恢复原来的断行。
 
 ## [2.0.1] - 2026-11-28
 

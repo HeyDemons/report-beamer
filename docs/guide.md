@@ -144,7 +144,7 @@ Package beamerfontthemeGroupReport Info: CJK mono: LXGW WenKai Mono (bold LXGW W
 
 - **强调**：中文字体没有斜体，xeCJK 也不能把中文变斜，所以 `\emph` 和 `\textit` 对中文改用另一款中文字体（上表“强调”一列）：黑体和宋体正文用楷体（楷体是传统的强调和引文字体，比正文轻，不会被看成粗体）；楷体正文用细一级的黑体（与文楷的 Regular / Medium 粗细相当）。西文仍是斜体。粗体里的强调：楷体和宋体正文用强调字体的粗体；黑体正文仍用黑体的粗体，因为文楷最粗的 Medium 比思源黑体 Bold 轻得多，放在粗体里反而像是减弱，又不想用程序加粗。所以黑体正文中粗体里的中文强调看不出来，需要时用 `\key` 或 `\alert`。
 - **标点**：`cjk=kai` 和 `cjk=hei` 用 xeCJK 的 `PunctStyle=CCT`：逗号、冒号、括号等占 0.7 个字宽，仍是大陆规范的全角字形和位置，只是和西文相邻时不再留出半个字的空（“GPU：T4-16G”）。霞鹜文楷和楷体 Kaiti SC 的弯引号 “ ” ‘ ’ 是窄的西文式字形，前后两个引号会挤成一团（“定理”“定义”），所以这两种楷体正文的全部中文标点改用强调字体（细一级的黑体）的字形，引号是全角的；强调字体是 FandolHei 时（例如只上传了文楷字体文件），改用 FandolKai 的标点。FandolKai 正文自带全角引号，不受影响。不想要时写 `\xeCJKsetup{PunctFamily=false}`。`cjk=song` 保持 xeCJK 默认的 `quanjiao`（每个标点占一个字宽），与 v1 相同，v1 排好的报告不会改变断行。中文与西文之间手动敲的空格保持 xeCJK 的默认宽度。
-- **段末孤字**：开启了 xeCJK 的 `CheckSingle`，段落最后一行不会只剩一个汉字（连同其后的标点）：“……才接近论 / 文。”会排成“……才接近 / 论文。”。只有原本会出现孤字的段落改变断行。不想要时写 `\xeCJKsetup{CheckSingle=false}`。
+- **段末孤字**：`cjk=kai` 和 `cjk=hei` 开启了 xeCJK 的 `CheckSingle`，段落最后一行不会只剩一个汉字（连同其后的标点）：“……才接近论 / 文。”会排成“……才接近 / 论文。”。只有原本会出现孤字的段落改变断行。不想要时写 `\xeCJKsetup{CheckSingle=false}`；`cjk=song` 保持 v1 的断行，需要时自己写 `\xeCJKsetup{CheckSingle=true}`。
 - **改成别的样式**：在 `\usetheme` 之后写，例如
   ```latex
   \xeCJKsetup{PunctStyle=quanjiao}   % 也可以是 kaiming、banjiao、hangmobanjiao、CCT
